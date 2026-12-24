@@ -1,7 +1,7 @@
 # Stage 2｜Rough Cut
 
 ## 目的
-忠實執行 Stage 1 已核准的 edit decisions，輸出 1080p Rough Cut。
+選用：忠實執行已通過 Stage 1R 自動 QA 的決策，輸出 720p/1080p Rough Cut；可跳過但須保存 stage2_status.json（SKIPPED_OPTIONAL）。不需人工核准。
 
 ## 本目錄可放
 - `PROMPT.md`

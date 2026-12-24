@@ -1,5 +1,7 @@
 # Stage 0A｜Local Pre-analysis
 
+V2 自動執行：依 `WORKFLOW_V2.md` 與當前 project root 解析輸入／輸出；保留全素材客觀證據、原始時間／色彩與不確定性。通過獨立 QA 後交下一 Stage，不增加人工關卡；失敗記 BLOCKED／FAIL。
+
 ## 目的
 建立客觀、可追溯的本機素材索引，整理 metadata、transcript、技術品質與待 AI Vision 複核區段。
 

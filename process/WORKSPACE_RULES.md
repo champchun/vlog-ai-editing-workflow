@@ -1,5 +1,7 @@
 # WORKSPACE_RULES｜AI Agent 工作區規則
 
+V2 專案隔離：由明確 project root（例如 repo 外資料夾或已忽略的 `projects/<project_id>/`）解析 media/、gps/、project-output/、temp/；不得自動選最新其他專案或按檔名猜配。舊 `process/workspace/` 只作 legacy 路徑。各 Stage 文件內舊路徑均映射至目前 project root；驗證所有 resolved path 位於授權來源根目錄（含 symlink）；原始素材唯讀、輸出及快取按 project_id/revision 隔離。
+
 ## 固定路徑
 
 - `process/workspace/media/`：原始影片與照片，依 `media_type=video/photo` 區分

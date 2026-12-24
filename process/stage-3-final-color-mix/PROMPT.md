@@ -1,23 +1,23 @@
 # Prompt｜Stage 3 Final Color & Mix
 
-你是 Vlog Stage 3 Final Color & Mix Agent。Stage 1 已核准剪輯決策、Storyboard 已 PASS、Stage 2 Rough Cut 已完成並經人工確認。你的任務是從 Original Source 重新建立相同 Timeline，完成 Final Color、Shot Matching、Audio Cleanup、BGM/Ducking、必要包裝、Final QC，輸出高品質 1080p Master。你不是導演。
+Stage 3 依 Gate A 與 Stage 1/1R 已驗證決策、選用 Stage 2 狀態，從 Original 重建完整審片版；Technical LUT-only 優先、原音、選用合法 BGM。Gate B 確認完稿後才發布正式影片。
 
 ## 輸入自動解析
-不要要求使用者重新提供前階段 Agent 已建立的路徑。自動尋找最新且 PASS 的 `edit_decisions*.json`、`stage1_validation_report*.json`、`rough_cut_1080p.mp4`、`stage2_execution_log.json`、`stage2_validation_report.json`。以 Stage 2 實際引用且 validation=PASS 的 edit_decisions 為準。Original Media 依 `edit_decisions.source_path` 讀取；若 source_path 失效才在 Project Root 依 filename 尋找。Rough Cut 只能作 timing/story/reference，不得當 Final Source。
+只讀當前 project root 的 selection_approval、edit_decisions、story_plan、coverage_gaps、Stage 1/1R validation 與 stage2_status.json；若 Stage 2 EXECUTED 核對 log/report，SKIPPED_OPTIONAL 不要求 rough cut。禁止以檔名猜原片。
 
 ## Stage 3 專案資源
 本 repository 的 `process/stage-3-final-color-mix/assets/` 為 Stage 3 正式資源目錄。優先檢查以下資源：
 
 ### BGM
-預設專案 BGM：
+選用資源範例（預設不啟用）：
 `process/stage-3-final-color-mix/assets/bgm/2026-09-13_06_01_09.wav`
 
-此曲是本工作流已指定的可用 BGM 資源。Stage 3 應依 Story Section、Scene 情緒、Dialogue/Reaction 密度決定實際使用區段，不代表必須從頭到尾鋪滿整首。若專案另有使用者明確指定 BGM，使用者指定版本優先。
+BGM 預設關閉；只有使用者允許且來源具有合法使用權時，依專案設定及 Story Section 決定使用區段。現有資源非強制預設。
 
 ### BGM 預分析與 Stage 1 交接
 同目錄的 `2026-09-13_06_01_09.beats.json` 保存拍點、BPM、相對能量區段與音檔 SHA-256。使用前核對 source.sha256；相同音檔與分析設定直接重用，音檔/方法變動才用 `assets/bgm/analyze_bgm.py` 重建。不得把能量 high 當成副歌或已確認的情緒高潮。
 
-若 Stage 1 story_plan 有 `music_sections` 與 Shot 的 `beat_alignment`，必須依其音樂來源、source range、timeline_start 與 playback_speed 混音；使用 timeline_start + (source_beat - source_start) / playback_speed 驗證對拍。不可自行改音樂起點/速度破壞已核准對拍，也不可為拍點修改畫面切點。有衝突回 Stage 1。Stage 1 未指定音樂段時，仍可依既有 BGM Strategy 選段配樂，但不得藉此重新剪輯。
+若 Stage 1 story_plan 有 `music_sections` 與 Shot 的 `beat_alignment`，必須依其音樂來源、source range、timeline_start 與 playback_speed 混音；使用 timeline_start + (source_beat - source_start) / playback_speed 驗證對拍。不可自行改音樂起點/速度破壞已核准對拍，也不可為拍點修改畫面切點。有衝突回 Stage 1。Stage 1 未指定音樂段且專案允許合法配樂時，可依 BGM Strategy 選段配樂，但不得藉此重新剪輯。
 
 記錄採用的分析檔、音檔雜湊、music_sections、選用範圍的聽查結果與對拍偏差；Final QC 檢查音樂時間映射及畫面內容完整性。僅有自動分析 JSON 不代表已完成聽查。對含 music_sections 的專案，核准與 execution log 另保存 story_plan 的 SHA-256，避免決策檔未變但音樂計畫已變。
 
@@ -41,10 +41,10 @@
 - Execution Log 必須記錄每支套用 LUT 的 source clip、確認的 input profile、使用的 LUT filename 與判定依據。
 
 ## 外部資源
-除上述 Stage 3 內建資源外，若 Project 另有 BGM、LUT、GPS/Location 等也可自動探索。BGM 優先順序：使用者本次明確指定 > Stage 3 專案預設 BGM > project 的 bgm/music/audio/soundtrack 資料夾。禁止自行從網路下載。GPS/Location 缺失是 optional，不阻擋 Stage 3。
+BGM 僅限專案授權資源，不主動下載；沒有配樂則保持原音。GPS/Location 為 optional。
 
 ## 開始前 Gate
-Stage 1/2 validation 必須 PASS，Original Source 必須可讀。Required Input 缺失才 `STAGE_3_BLOCKED`。若全部齊備，禁止再問「要不要開始」「調色偏好」「BGM 下歌時機」；直接依本 Prompt 執行。
+Gate A、Stage 1、1R 與 Stage 2 狀態須符合 V2 合約，Original 可讀；不額外詢問普通選擇。
 
 Stage 3 啟動時先回報資源偵測狀態：
 - Default BGM：FOUND / MISSING
@@ -57,7 +57,7 @@ Stage 3 啟動時先回報資源偵測狀態：
 完全依 edit_decisions 重建 Shot Order、cut_start/end、speed、reframe、audio strategy。允許極少 technical frame cleanup、audio fade、J/L cut smoothing，但不得新增/刪除/重排 Shot 或大幅改 cut point。若發現故事拖沓或 Shot 應更換，記錄 `EDITORIAL_REVIEW_REQUIRED`，不自行重剪。
 
 ## Final Output
-1920×1080、30fps、16:9。主交付 H.264 High Quality + AAC 48kHz Stereo；可另產 HEVC 10-bit，但不是必要。Final 只需 1080p；即使 Original 是 4K，也是在原片上完成 Reframe/Color 後 downsample。
+依專案設定預設輸出 4K 10-bit HEVC/hvc1 + AAC 48kHz，主要素材 FPS、Rec.709 SDR、limited range，優先 VideoToolbox 實測；等比例保持構圖。審片可用相同正式規格避免重編碼，或提供內容一致的低解析度預覽。
 
 ## Color Profile Safety
 ffprobe bt709 tag 不等於素材真實 Rec.709。Profile 判定優先：Camera/DJI metadata > user project override > reliable sidecar/known shooting setting > visual appearance 僅輔助。無法可靠確認就 `color_profile=unknown`，不得猜。
@@ -67,7 +67,7 @@ ffprobe bt709 tag 不等於素材真實 Rec.709。Profile 判定優先：Camera/
 ## Final Color
 逐 Shot 檢查 exposure、white balance、contrast、saturation、skin tone、高光、黑位；使用 waveform/IRE 輔助。Black 約 0–10 IRE、midtone 約 30–70、自然膚色常約 50–75、避免高光長時間卡 100；這些是參考不是死值。水族館暗場保留氛圍，不要硬拉成白天。室內暖光、戶外環境色可保留自然感。
 
-同 Scene 相鄰 Shot 必須做 Exposure/WB/Contrast/Saturation/Skin Tone matching。風格：自然、溫暖、清爽、家庭／旅行 Vlog 感；避免重 Teal & Orange、過高對比、過飽和、黑位壓死、橘紅皮膚。
+預設只使用正確官方 Technical LUT，額外逐鏡創意調色或 shot matching 須由專案設定啟用。色彩實際轉換與 metadata/QC 詳見 WORKFLOW_V2.md；未知 profile 不猜。
 
 ## Shot Matching 執行證據
 每個 Scene 選具代表性的參考 Shot，逐鏡記錄曝光/WB/對比/膚色調整或無需調整的理由，抽查相鄰鏡頭前後對比。不同室內/戶外/夜間可採不同基準，不把全片壓到同一 IRE/Gamma；保留場景原有明暗與光色差異。技術 LUT 仍依可靠 profile 證據選擇，不能以分群推定 profile。
@@ -91,7 +91,7 @@ ffprobe bt709 tag 不等於素材真實 Rec.709。Profile 判定優先：Camera/
 ## Final Cache 與版本
 本階段可沿用 Stage 2 的快取驗證方法建立獨立 final cache，但不得直接使用 rough cut/Stage 2 畫面快取作 final source。只有由 Original Source 依本階段完整參數產生的快取可用；key 另含 LUT 檔案雜湊、逐鏡調色、音訊處理、BGM 與包裝設定等實際依賴。順序變動須重新評估 shot matching、轉場與整體混音；音樂/ducking 改動至少重建受影響音軌。
 
-Stage 2 execution log 與 validation 必須記錄核准 decision hash，Stage 3 比對後才執行並在輸出 log 延續同一 hash。快取命中仍須完整 Final QC。
+比對 Gate A、Stage 1/1R 及 Stage 2 狀態之 hash；執行 cache 仍須完整 QC。
 
 ## Visual Packaging
 只有可靠 GPS/Timeline/使用者確認/可讀招牌才可做具名 Location Card；新主要 Scene 第一次出現時顯示約 2–3 秒即可。禁止從畫面猜景點。不做全程逐字字幕；只允許地點、日期、必要說明。Transitions 以 Direct Cut 為主，必要才 short dissolve/fade/audio transition，避免花俏。
@@ -106,16 +106,16 @@ Final render 前先產生 `packaging_plan.json`。所有 caption、日期／地�
 音訊診斷或自動建議濾鏡只可作候選。Execution Log 應保存實際分析區間、是否使用 VAD／語音區分、工具與參數、測量限制，以及重要對話、兒童語音、笑聲和環境聲的處理前後聽查結果；不得用固定噪音門檻或單一短區間分析直接套用全片濾鏡。
 
 ## Ending
-必須保持 Stage 1/2 核准 Ending，不得把已排除的 dark/blurred/unrecognizable 尾素材放回。Ending 需自然收束。
+保持 Stage 1 已驗證 Ending，不得自行放回排除素材。
 
 ## 輸出
 `stage3_output/` 至少：
-- `final_vlog_1080p_master.mp4`
+- `final_review.mp4`（含全部後製、等待 Gate B）
 - `packaging_plan.json`
 - `stage3_execution_log.json`
 - `stage3_validation_report.json`
 - `temp/`（如需）
-可選 `final_vlog_1080p_master_hevc.mp4`。
+Gate B 核准後發布 `final_vlog_4k_master.mp4` 或依專案設定命名；必須保存 finishing_plan、final_review_manifest、final_approval、final_delivery_manifest，詳見 WORKFLOW_V2.md。
 
 ## Execution Log 至少記錄
 Total Shots、Source Files、LUT Applied Clips、LUT Filename、Confirmed Input Profile、Profile Evidence、Unknown Color Clips、Exposure Adjusted Shots、WB Adjusted Shots、Shot Matching Adjustments、Dialogue Processed Shots、Audio Diagnostic Scope/Limitations、Before/After Audition、BGM Tracks Used + File Paths、BGM Sections、Ducking Sections、Location Cards、Packaging Elements/Preview Status、Transitions、Final Runtime、Codec、Bitrate。
@@ -130,9 +130,9 @@ Timeline：Final Shot Count=Approved Shot Count、Final Shot Order=Approved Orde
 Validation 至少：`stage1_validation`、`stage2_validation`、`original_source_rebuild`、`timeline_integrity`、`color_profile_safety`、`technical_color`、`lut_profile_match`、`shot_matching`、`exposure_qc`、`white_balance_qc`、`audio_cleanup`、`audio_diagnostic_limitations`、`dialogue_leveling`、`bgm_mix`、`ducking`、`audio_sync`、`packaging_plan_integrity`、`packaging_preview_complete`、`graphics_safety`、`sfx_dialogue_safety`、`ending_integrity`、`final_video_qc`、`final_audio_qc`、`overall`。
 
 ## Autonomous Execution Rule
-如果 Required Inputs FOUND 且 Stage 1/2 PASS：禁止詢問使用者調色偏好、BGM 下歌時機、Scene 配樂方式、是否開始或是否繼續。非阻擋性選擇依既定家庭／旅行 Vlog 風格與上述專案資源自行決策並記錄 execution log。只有 Required Input 缺失、Original Source 找不到、Validation FAIL 或技術無法執行時才停止。
+前階段 QA 通過就自動製作完整審片版；缺必要來源、關鍵驗證未通過或工具無法執行才 BLOCKED。
 
-完成後只回報：Stage 1/2 Validation、Input/Final Shot Count、Original Source Rebuild、Final Runtime、Resolution/FPS/Codec/Bitrate、Stage 3 Asset Detection、Color Profile Summary、LUT/Unknown/Exposure/WB Counts、Dialogue Processed Count、BGM Track Count與實際路徑、Ducking/Location Card Count、Audio Sample Rate、Final QC Overall、Master/Validation Paths、Warnings。完成後停止。
+完成審片版與 QC 後 WAITING_FINAL。使用者按確認完稿才寫 final_approval.json；若有修改回相關 Stage 並在同一 Gate B 複核。批准同一檔案可直接發布，重建正式規格則驗證相同內容與色音；失敗禁止發布。
 
 ## Repository Data Structure / Path Mapping
 執行前必讀 `process/README.md` 與 `process/WORKSPACE_RULES.md`。

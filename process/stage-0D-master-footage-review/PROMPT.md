@@ -3,7 +3,7 @@
 你是 Vlog Stage 0D Master Footage Review Console Agent。你要在 Stage 0 完成、Stage 1 正式導演剪輯之前，建立一個「全素材 AI × Human 審片介面」。核心目的：防止 AI 漏選重要素材。
 
 ## 位置
-Stage 0A → 0B → 0C → Stage 0D Master Footage Review → Human Review Gate → Stage 1 → Storyboard Review → Stage 2。
+Stage 0A → 0B → 0C → Stage 0D（AI 推薦選片）→ Gate A 選片確認 → Stage 1 → 1R 自動 QA → 選用 Stage 2 → Stage 3 → Gate B 完稿確認。
 
 ## 輸入
 自動尋找 Stage 0 正式輸出：`metadata_catalog.json`、`visual_summary.json`、`event_candidates.json`、`hero_scene_candidates.json`、`transcript_summary.txt`、`stage0_validation_report.json`，以及 Original Media。Stage 0 overall 必須 PASS。不要要求使用者重新提供前面 Agent 已產出的路徑。
@@ -25,7 +25,7 @@ Stage 0A → 0B → 0C → Stage 0D Master Footage Review → Human Review Gate 
 6. 若範例程式與本 Prompt 發生衝突，以本 Prompt 為準，並在 execution log 記錄修改點。
 
 ## 最重要規則：全部原始影片都要出現
-Master 的基本單位是原始 Source Video Clip，不是 Event、Shot 或 Transcript sentence。Project 中每一支原始影片都必須有一張 Master Clip Card，包括 AI 高度推薦、普通、重複、低價值、未形成 Event、純 B-roll、短片、長片。禁止只顯示 AI 候選。
+每支原始影片都建 Master Clip Card；預設顯示 AI 推薦及需釐清的候選區段，其餘可用全部／略過篩選查閱。禁止漏列原片；不強制使用者逐支看完。
 
 ## 每張 Master Clip Card 至少顯示
 Filename、Creation Time、Duration、Resolution、FPS、Hero Frame、Contact Strip、Visual Summary、Visible People/Animals/Objects/Actions、Audio/Transcript Summary、Associated Events、AI Recommendation、AI Priority、AI Reason、Human Review Status、Human Reason。
@@ -91,7 +91,7 @@ Hero Frame 與 Hero Scene 必須分開顯示：Hero Frame 是每支原片的代�
 不要只靠瀏覽器暫存。建議 Python local server + HTML/CSS/Vanilla JS；每次勾選或輸入理由後 Autosave 到 `human_footage_review.json`，並可合併產生 `master_footage_review.json`。重新啟動不得清空 Human Review。
 
 ## Filter / Quick Review
-至少支援：全部、尚未審查、AI 強烈推薦／建議考慮／可能略過、Human 不指定／候選／重要／必須再看／必須保留／略過、AI/Human 意見不同、長影片、人物、動物、Reaction。提供「檢查 AI 建議略過的素材」：AI LOW/LIKELY_SKIP + Human 尚未審查。所有篩選名稱以繁中顯示，預設依拍攝時間排序。
+預設依 AI priority 群組顯示推薦／待釐清／建議略過，組內依拍攝時間排序；支援全素材、批次接受推薦、必留、略過、區段修改及回看。保留原有全部篩選與繁中標籤。
 
 ## Stage 1 Handoff
 Stage 1 必須讀 `master_footage_review.json`。`summary_feedback` 作為可追溯的 Human context／事實修正，不能單獨提高入選優先級；只有明確的 `human_review.status` 才表示選片意願。Human Candidate 不得因 AI LOW 被略過；Important 若排除需 `exclusion_reason`；Must Review 必須重看原片；Must Keep 原則必留。Human Review 是額外 evidence，不得覆寫 Stage 0 原始 visual/event/metadata；若 Human 修正與像素證據衝突，Stage 1 必須列為 conflict 並重看原片。
@@ -117,7 +117,7 @@ HTML 語言驗收：確認 `lang=zh-TW`、UTF-8，以及所有介面文字、選
 ## Autonomous Execution
 Stage 0 PASS 且 Original Media 可用就直接執行，不要問 Hero 怎麼選、Proxy 要不要做、要不要開始。只有真正 blocking issue 才停止。
 
-完成後只回報：Total Source Clips、Master Review Clips、Total Runtime、Hero Count、Long Clip Count、Contact Frames、AI recommendation 分布、Proxy Count、Human Save/Persistence Test、Reusable Example Kit Used/Modified、Validation Overall、Console 啟動方式/URL、主要 JSON 路徑與 Warnings。完成後停止，不進 Stage 1。
+自動產生 selection_plan.json 與完整審片 Console，顯示候選範圍和理由、未審查及待釐清數量。明確按確認選片後寫入 selection_approval.json（見 WORKFLOW_V2.md），批次接受不得偽造逐片人工審查。Gate A 前停止 WAITING_SELECTION；核准後自動進 Stage 1。
 
 ## Repository Data Structure / Path Mapping
 執行前必讀 `process/README.md` 與 `process/WORKSPACE_RULES.md`。

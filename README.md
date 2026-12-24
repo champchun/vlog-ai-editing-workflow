@@ -1,10 +1,12 @@
-# Vlog AI 自動剪輯工作流
+# Vlog AI 自動剪輯工作流 V2（規格改版）
+
+**改版規格：[WORKFLOW_V2.md](WORKFLOW_V2.md)**｜目前僅規格更新，舊 Python 程式須遷移後才能執行 V2。GUI 規格：[app/README.md](app/README.md)。
 
 這個 repository 用來管理 AI 輔助家庭／旅遊 Vlog 的完整工作流、各階段 Prompt、腳本、規則、測試結果與相關資源。
 
 核心流程：
 
-Stage 0A Local Pre-analysis → Stage 0B AI Visual Review → Stage 0C Event Fusion & Validation → Stage 0D Master Footage Review → Stage 1 Story & Edit Decisions → Stage 1R Storyboard Review Gate → Stage 2 Rough Cut → Stage 3 Final Color & Mix
+Stage 0A → 0B → 0C → 0D（AI 推薦）→ **Gate A 選片確認** → Stage 1 → 1R（自動 QA）→ 選用 Stage 2 → Stage 3（完整審片版）→ **Gate B 完稿確認** → 正式輸出
 
 ## 兩大工作區
 
@@ -16,7 +18,7 @@ Stage 0A Local Pre-analysis → Stage 0B AI Visual Review → Stage 0C Event Fus
 
 ## AI Agent Workspace
 
-`process/workspace/`：
+V2 使用 repo 外的專案根目錄或 `projects/<project_id>/`（已忽略）；下列是每專案資料夾，`process/workspace/` 僅為 legacy：
 - `media/`：Original Videos & Photos（影片與照片共用入口，以 media_type 區分）
 - `gps/`：GPS / Google Maps Timeline / GPX / KML / GeoJSON / CSV 等
 - `project-output/`：各 Stage 正式輸出
@@ -28,8 +30,8 @@ Stage 專屬資源跟著 Stage 放，例如 Stage 3 的 BGM/LUT 保留在 `proce
 
 ## 核心 Human Review Gate
 
-- **Stage 0D = 防漏選**：所有原始影片都必須可快速檢視，AI 與 Human 各自留下候選判斷與理由。
-- **Stage 1R Storyboard = 防選錯**：在 Render 前，用正式 cut range 從 Original Source 抽出的 Storyboard 驗證 AI 的剪輯選擇。
+- **Gate A Stage 0D = AI 先挑，使用者確認**：推薦範圍、理由及備選；全部素材可查，不要求逐支檢視。
+- **Gate B Stage 3 = 完稿確認**：確認已含色彩、音訊及選用配樂的完整影片。Stage 1R 改為內部自動 QA。
 
 ## macOS + Antigravity 本機剪輯工具層
 
@@ -117,7 +119,7 @@ process/stage-0B-ai-visual-review/PROMPT.md 執行 Stage 0B。
 VLM nomination 與 agent_review。
 ```
 
-後續依序執行 Stage 0C、0D、1、1R、2、3。Stage 0D 與 Stage 1R 完成後必須等待 Human Review PASS；工具成功執行不等於通過 Stage validation。
+後續依序執行；只在 Gate A（0D 選片）及 Gate B（Stage 3 完稿）等待使用者確認；Stage 1R 由獨立驗證器執行；Stage 2 可依規格省略。V2 尚未實作，不可直接用舊腳本冒稱可執行。
 
 每一階段都可用以下開頭：
 

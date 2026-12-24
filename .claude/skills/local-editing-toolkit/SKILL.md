@@ -33,7 +33,7 @@ Apply this order whenever inputs disagree:
 
 1. Explicit Human Review and user instructions
 2. Current Stage Prompt and approved Stage JSON
-3. Storyboard/Human Gate tied to the same content hashes
+3. Stage 1R automated QA, Gate A selection and Gate B final approval tied to the same content hashes
 4. Local tool output
 5. Automatic scores, beat estimates, suggested filters, or generated labels
 
@@ -90,7 +90,7 @@ Automatic beat, frame, transcript, and quality analysis may assist the director 
 
 ### Stage 1R — review before render
 
-Local tools may create storyboards, audiovisual previews, caption/card previews, or crop previews. They may not edit approved decisions in place. Save requested changes, return them to Stage 1, regenerate affected evidence, and obtain a new Human PASS.
+Local tools may create storyboards, audiovisual previews, caption/card previews, or crop previews. They may not edit approved decisions in place. Save requested changes, return them to Stage 1, regenerate affected evidence, and obtain a new independent automated QA result. Return to Gate A only if the approved selection changes; Gate B approves the finished review video.
 
 ### Stage 2 — faithful rough-cut execution
 

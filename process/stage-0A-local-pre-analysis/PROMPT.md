@@ -1,5 +1,7 @@
 # Prompt｜Stage 0A Local Pre-analysis
 
+V2 自動執行：依 `WORKFLOW_V2.md` 與當前 project root 解析輸入／輸出；保留全素材客觀證據、原始時間／色彩與不確定性。通過獨立 QA 後交下一 Stage，不增加人工關卡；失敗記 BLOCKED／FAIL。
+
 ## 統一素材入口
 遞迴掃描 `process/workspace/media/` 的影片與照片。metadata catalog 每筆保存 `media_type=video/photo`、實際 `source_path` 與來源識別；以格式／媒體探測確認類型。照片只分析適用的 EXIF、時間、尺寸與 GPS，不執行影片轉錄、VAD、FPS 或 cut range 分析。影片與照片分別計數，後續 Source Video Clip Count 只包含影片，並依既有代理／重複檔排除規則處理。無法辨識類型時記錄警告，不得猜為影片。
 

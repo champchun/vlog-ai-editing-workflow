@@ -1,5 +1,7 @@
 # PROJECT_INSTRUCTIONS｜Vlog AI 自動剪輯工作流
 
+先讀根目錄 `WORKFLOW_V2.md`（V2 最高優先規格）。本分支僅規格改版，舊腳本未遷移前不得執行 V2。
+
 本 repository 是一套家庭／旅行 Vlog 的 AI 協作剪輯工作流規格庫。它不是單一程式，而是由多個階段、Prompt、驗證規則、範例程式與資源檔組成。
 
 ## Repository 兩大區
@@ -28,7 +30,7 @@
 
 ## AI Agent Workspace
 
-`process/workspace/` 是實際專案的 AI Agent 操作台：
+V2 的 project root 是獨立的本機專案資料夾；下列 `process/workspace/` 是舊版路徑例示，V2 一律映射至當前 project root：
 
 - `process/workspace/media/`：Original Videos & Photos，以 `media_type=video/photo` 區分
 - `process/workspace/gps/`：GPS / Google Maps Timeline / GPX / KML / GeoJSON / CSV / 手動地點資料
@@ -43,11 +45,11 @@ Stage 0A Local Pre-analysis
 → Stage 0B AI Visual Review
 → Stage 0C Event Fusion & Validation
 → Stage 0D Master Footage Review
-→ Human Review Gate
+→ Gate A 選片確認（使用者）
 → Stage 1 Story & Edit Decisions
-→ Stage 1R Storyboard Review Gate
-→ Stage 2 Rough Cut
-→ Stage 3 Final Color & Mix
+→ Stage 1R Storyboard 自動 QA
+→ Stage 2 Rough Cut（選用）
+→ Stage 3 Final Color & Mix → Gate B 完稿確認（使用者）→ 正式輸出
 
 ## 各階段責任
 
@@ -65,25 +67,25 @@ Stage 0A Local Pre-analysis
 所有原始影片都必須進入 Master Review，包括 AI 不推薦的素材。AI Review 與 Human Review 分開保存，Human 可標記 Candidate / Important / Must Keep / Skip 並寫理由。Stage 1 必須正式讀取 Human Review。
 
 ### Stage 1｜Story & Edit Decisions
-真正做導演與剪輯決策。採 Coverage First：先保 major scenes，再決定 Event、Shot、Cut Point。不得用 transcript sentence + padding 直接當剪輯方法。
+真正做導演與剪輯決策，必須遵守 Gate A 核准的選片範圍及必留／排除規則。
 
-### Stage 1R｜Storyboard Review Gate
+### Stage 1R｜Storyboard 自動 QA
 核心目的：**防選錯**。
-Storyboard 必須從 Original Source、依 edit_decisions 的真實 cut range 抽 frame。Storyboard 是 Render 前固定 QA Gate。PASS 才能進 Stage 2；FAIL 回 Stage 1 修指定 Shot/Event。
+按真實 cut range 從 Original Source 抽 frame，獨立自動驗證。PASS 才可繼續；FAIL 回 Stage 1。不得偽造人工核准。
 
 ### Stage 2｜Rough Cut
-**Dumb Executor**。只照已核准 edit_decisions 執行 1080p Rough Cut。不得自行換鏡、刪鏡、重排、重新決定 story pacing。
+**Dumb Executor**。選用 720p／1080p Rough Cut，僅照已驗證決策執行；跳過時記錄 SKIPPED_OPTIONAL。
 
 ### Stage 3｜Final Color & Mix
-從 Original Source 重建核准 timeline，完成調色、shot matching、audio cleanup、BGM/ducking、必要包裝與 Final QC。不得用 rough cut 當 Final Source，不得重新做導演決策。
+從 Original Source 依已驗證決策完成 Technical LUT、必要音訊及選用 BGM，提供完整審片版及 QC。Gate B 核准後發布同內容的正式 4K（依專案設定）成品。
 
 ## 兩個 Human Gate
 
-Stage 0D Master Footage Review = 防止 AI 漏選。
+Gate A Stage 0D = AI 推薦後由使用者確認選片，不強制逐支檢視。
 
-Stage 1R Storyboard Review = 防止 AI 選錯鏡頭／cut range。
+Gate B Stage 3 = 完整含色彩及混音的完稿審片。
 
-這兩個 Gate 不可合併或省略。
+例行人工確認只有上述兩種；Stage 1R、Stage 2 不另設人為關卡。修改後依 V2 合約失效重驗；必要的阻擋例外不假報通過。
 
 ## 驗收 Agent 產物的標準模式
 

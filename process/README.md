@@ -1,5 +1,7 @@
 # Process｜AI Agent 操作台
 
+V2：先讀根目錄 `WORKFLOW_V2.md`。自動串接 Stage，僅 Gate A 選片及 Gate B 完稿等待人工；內部 QA 不冒充 Human PASS。
+
 本目錄是 AI Agent 實際執行 Vlog 工作流的主要操作區。
 
 ## 資料結構

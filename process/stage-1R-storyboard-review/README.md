@@ -1,7 +1,7 @@
-# Stage 1R｜Storyboard Review Gate
+# Stage 1R｜Storyboard 自動 QA
 
 ## 目的
-把 Stage 1 已核准的 edit decisions 轉成真實影格 Storyboard，讓人類在 Render 前檢查是否選錯 Shot、Reaction、場景或 Cut 邊界。
+以原始影格獨立自動檢查 Stage 1 決策及 Gate A 核准範圍，不等待人工。
 
 ## 本目錄可放
 - `PROMPT.md`
@@ -21,4 +21,4 @@ Stage 1R = 防選錯。FAIL 時回 Stage 1 修正，Stage 1R 本身不得修改 
 - 正式輸出：`process/workspace/project-output/stage1_review/storyboard/`
 - 暫存：`process/workspace/temp/`
 
-Storyboard 的影片影格必須從 Original Video 的 approved cut range 抽取；Human PASS/FAIL 要保存到正式 `stage1_review/`，不得只存在 UI 暫存。
+保存 storyboard_validation_report.json 與完整證據/hash。通過才繼續；不可偽造 Human PASS。

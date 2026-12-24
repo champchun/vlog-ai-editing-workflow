@@ -1,5 +1,11 @@
 # IMPROVEMENTS｜流程改進清單與邏輯漏洞
 
+## V2 改版狀態（規格完成，實作 TODO）
+- [x] 兩種人工 Gate、Stage 1R 自動 QA、Stage 2 選用、Gate B 完稿後才發布，見 `../WORKFLOW_V2.md`。
+- [ ] 通用 engine + 輸入 schema/範圍驗證；修正舊腳本 hardcoded PASS、速度/靜音/缺音軌、快取及色彩範圍。
+- [ ] GUI、project isolation、自動 runner、Apple Silicon 渲染與真實素材測試。
+- 舊檢討如下保留為歷史回歸案例；與 V2 Gate 不一致的建議以 V2 規格為準。
+
 來源：Stage 0D → 3 第一次完整跑完（沖繩 2026-09-24～29）後的檢討。狀態欄：`TODO` 未做、`DONE` 已完成。
 
 > **併入 master 時的校正（2026-10-27）：** 本清單最初寫於分支 `stage0-pipeline-and-spec-updates`，該分支的程式碼沒有併入 master（兩邊的 Stage 1／3 腳本衝突）。下列項目請以 master 現況為準：

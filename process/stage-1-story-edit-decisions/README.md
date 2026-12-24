@@ -1,5 +1,7 @@
 # Stage 1｜Story & Edit Decisions
 
+V2：Gate A 核准後自動執行。所有場景、事件、素材與切點從專案資料讀取，不能寫死於通用 Python；決策必須遵守核准範圍及保護原音。
+
 ## 目的
 把 Stage 0 客觀素材理解與 Stage 0D Human Review 轉成真正的導演與剪輯決策。
 

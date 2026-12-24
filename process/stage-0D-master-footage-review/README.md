@@ -1,5 +1,7 @@
 # Stage 0D｜Master Footage Review
 
+V2 Gate A：AI 先提出推薦區間、理由及備選；使用者只確認整份清單及例外。全部素材可查，無逐支審查義務。正式核准寫 selection_approval.json，詳見根目錄 WORKFLOW_V2.md。
+
 ## 目的
 建立「全素材 AI × Human 審片介面」，讓所有原始影片（包含 AI 沒選的）都可快速預覽、比較 AI 理由與人工意見，避免漏選。
 

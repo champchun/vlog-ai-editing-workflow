@@ -1,5 +1,7 @@
 # Review｜Validation Reviewer
 
+V2：僅 Gate A 選片及 Gate B 完稿為人類核准；Reviewer 自動進行 Stage 1R QA 並驗證其證據，不代替人類。先讀 WORKFLOW_V2.md。
+
 這個目錄專門放「驗收其他 Agent 產物」的規格，屬於 Reviewer 操作區；不負責直接執行剪輯流程。
 
 ## 主要檔案

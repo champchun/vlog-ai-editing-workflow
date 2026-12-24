@@ -17,3 +17,10 @@ process/workspace/temp/*
 
 # Stray top-level workspace folder
 /workspace/
+
+# V2 local project data (never commit family footage, metadata, or approvals)
+/projects/
+.env
+.env.*
+__pycache__/
+.venv/

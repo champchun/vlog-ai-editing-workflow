@@ -1,7 +1,7 @@
 # Stage 3｜Final Color & Mix
 
 ## 目的
-從 Original Source 重新建立已核准 Timeline，完成 Final Color、Shot Matching、Audio Cleanup、BGM/Ducking、必要包裝與 Final QC，輸出 1080p Master。
+依已驗證 Timeline 從 Original 建立含 LUT、原音、選用 BGM 的完整審片版。Gate B 核准後發布正式影片，預設 4K HEVC 10-bit，詳見 WORKFLOW_V2.md。
 
 ## 本目錄可放
 - `PROMPT.md`
@@ -17,7 +17,7 @@
 ### BGM
 `assets/bgm/2026-09-13_06_01_09.wav`
 
-此曲為目前工作流預設可用 BGM。實際使用區段由 Stage 3 依 Scene、Dialogue、Reaction 與節奏決定，不代表必須全片鋪滿。
+BGM 預設關閉；僅在專案允許且使用權確認後使用此或其他合法資源。
 
 ### Technical LUT
 `assets/lut/DJI OSMO Pocket 4P D-Log2 to Rec.709 V1.0 size65.cube`
