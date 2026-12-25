@@ -1,6 +1,8 @@
-# Vlog AI 自動剪輯工作流 V2（規格改版）
+# Vlog AI 自動剪輯工作流 V2.1（Agent + Skills 規格）
 
 **改版規格：[WORKFLOW_V2.md](WORKFLOW_V2.md)**｜目前僅規格更新，舊 Python 程式須遷移後才能執行 V2。GUI 規格：[app/README.md](app/README.md)。
+
+**新入口：[AGENT_WORKFLOW.md](AGENT_WORKFLOW.md)**｜[11 個 Skills 清單](skill-registry.json)｜剪輯總監 `.agents/skills/vlog-director/SKILL.md`。原 Stage 保留為資料合約，總監依證據自主調度；只有選片與完稿需要人工。
 
 這個 repository 用來管理 AI 輔助家庭／旅遊 Vlog 的完整工作流、各階段 Prompt、腳本、規則、測試結果與相關資源。
 
@@ -93,7 +95,7 @@ Stage 3 專用 BGM、拍點 JSON 與 LUT 留在 `process/stage-3-final-color-mix
 
 ### 4. 執行 Stage
 
-第一次可在 Antigravity 輸入：
+新版先載入 `vlog-director` skill，指定本機 project root，請依 WORKFLOW_V2.md 自主調度並在兩個 Gate 停下。以下是舊 Stage 單獨調試或 adapter 開發的指令示例，不是新版每次剪輯所需操作：
 
 ```text
 請使用 /local-editing-toolkit。

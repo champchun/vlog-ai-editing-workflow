@@ -1,6 +1,6 @@
 # PROJECT_INSTRUCTIONS｜Vlog AI 自動剪輯工作流
 
-先讀根目錄 `WORKFLOW_V2.md`（V2 最高優先規格）。本分支僅規格改版，舊腳本未遷移前不得執行 V2。
+先讀根目錄 `WORKFLOW_V2.md`（V2 最高優先規格）、`AGENT_WORKFLOW.md` 與 `skill-registry.json`。總監由 `vlog-director` skill 啟動，按依賴自主調度各能力，不要求每個 Stage 獨立 Agent。本分支僅規格改版，舊腳本未遷移前不得執行 V2。
 
 本 repository 是一套家庭／旅行 Vlog 的 AI 協作剪輯工作流規格庫。它不是單一程式，而是由多個階段、Prompt、驗證規則、範例程式與資源檔組成。
 
@@ -22,7 +22,7 @@
 2. 本檔 `PROJECT_INSTRUCTIONS.md`
 3. `process/README.md`
 4. `process/WORKSPACE_RULES.md`
-5. 目前要處理的 `process/stage-*/README.md` 與 `process/stage-*/PROMPT.md`
+5. 依 registry 只載入目前需要的 capability Skill，以及對應 Stage README/PROMPT 的必要章節
 6. 若任務是驗收前一個 Agent 產出的 JSON/檔案，再讀 `review/VALIDATION_REVIEW_PROMPT.md`
 7. 若該 Stage 目錄有 `examples/`、`assets/`、schema 或其他 README，將它們視為該階段可用參考與資源
 

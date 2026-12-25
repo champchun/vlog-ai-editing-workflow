@@ -23,3 +23,4 @@ Reviewer 的工作不是重做整個 Stage，而是判斷是否符合正式規�
 - 不要把 Stage 0D proxy、Storyboard JPG 或 rough cut 當 Original Source
 - 驗收影片 source 時，正式 Original Video 位於 `process/workspace/media/`
 - GPS/照片若涉及驗收，分別讀 `process/workspace/gps/` 與 `process/workspace/media/`，並遵守對應 Stage Prompt 的證據限制
+V2.1 使用 `vlog-quality-control` skill（獨立驗證）及原有 Stage 合約。驗證 evidence、能力、依賴 hash 與實際輸出；總監可自主修正但不能替驗證器核准。

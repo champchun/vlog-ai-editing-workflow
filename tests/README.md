@@ -7,3 +7,5 @@
 - Color：D-Log、D-Log2、Normal、unknown；8/10-bit、不同 range/matrix；正確像素轉換及輸出標籤；Mac QuickTime/iPhone/VLC 實測。使用授權或自行拍攝的測試素材，不 commit 私人影片。
 - QC 失敗、NOT_VERIFIED、decode error、無效/過期快取、同時 autosave、跨專案路徑拒絕、重啟續跑、原始素材不寫入。
 未執行測試不能聲稱通過。
+
+- V2.1：視覺實際看過才標 REVIEWED、未檢視不作安全略過、ASR≠聽查、無外部傳輸權限不得上傳、工具缺失 BLOCKED。驗證 registry/skill 路徑、調度依賴、平行分析、有限重試、確切失效重算及斷點續跑。偏好提議未核准不生效，不新增第三個 Gate。實際自動化測試尚未實作。

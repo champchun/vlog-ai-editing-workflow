@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "status": "EXAMPLE_NOT_USER_APPROVED",
+  "priority_order": [
+    "family_interaction",
+    "childhood_dialogue_and_reactions",
+    "event_coverage",
+    "everyday_memory",
+    "representative_scenery",
+    "technical_quality"
+  ],
+  "hard_exclusion_from_quality_scores": false,
+  "default_style": "natural_chronological",
+  "bgm": "off",
+  "creative_grade": "off",
+  "learning": "propose_only",
+  "notes": "順位為建議而非硬性門檻；實際偏好只存本機專案或本機個人設定，經使用者確認才生效。"
+}

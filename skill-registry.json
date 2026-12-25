@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "implementation_status": "SPEC_ONLY",
+  "contract": "WORKFLOW_V2.md",
+  "orchestration": "AGENT_WORKFLOW.md",
+  "entry_skill": "vlog-director",
+  "skills": [
+    {
+      "id": "vlog-director",
+      "stage_contract": "orchestration",
+      "canonical": ".agents/skills/vlog-director/SKILL.md",
+      "claude_adapter": ".claude/skills/vlog-director/SKILL.md",
+      "status": "SPEC_ONLY"
+    },
+    {
+      "id": "vlog-media-inventory",
+      "stage_contract": "0A",
+      "canonical": ".agents/skills/vlog-media-inventory/SKILL.md",
+      "claude_adapter": ".claude/skills/vlog-media-inventory/SKILL.md",
+      "stage_reference": "process/stage-0A-local-pre-analysis/PROMPT.md",
+      "status": "SPEC_ONLY"
+    },
+    {
+      "id": "vlog-video-understanding",
+      "stage_contract": "0B",
+      "canonical": ".agents/skills/vlog-video-understanding/SKILL.md",
+      "claude_adapter": ".claude/skills/vlog-video-understanding/SKILL.md",
+      "stage_reference": "process/stage-0B-ai-visual-review/PROMPT.md",
+      "status": "SPEC_ONLY"
+    },
+    {
+      "id": "vlog-audio-understanding",
+      "stage_contract": "0A/0C",
+      "canonical": ".agents/skills/vlog-audio-understanding/SKILL.md",
+      "claude_adapter": ".claude/skills/vlog-audio-understanding/SKILL.md",
+      "stage_reference": "process/stage-0A-local-pre-analysis/PROMPT.md",
+      "status": "SPEC_ONLY"
+    },
+    {
+      "id": "vlog-footage-selection",
+      "stage_contract": "0C/0D",
+      "canonical": ".agents/skills/vlog-footage-selection/SKILL.md",
+      "claude_adapter": ".claude/skills/vlog-footage-selection/SKILL.md",
+      "stage_reference": "process/stage-0D-master-footage-review/PROMPT.md",
+      "status": "SPEC_ONLY"
+    },
+    {
+      "id": "vlog-story-editing",
+      "stage_contract": "1",
+      "canonical": ".agents/skills/vlog-story-editing/SKILL.md",
+      "claude_adapter": ".claude/skills/vlog-story-editing/SKILL.md",
+      "stage_reference": "process/stage-1-story-edit-decisions/PROMPT.md",
+      "status": "SPEC_ONLY"
+    },
+    {
+      "id": "vlog-color-management",
+      "stage_contract": "3-color",
+      "canonical": ".agents/skills/vlog-color-management/SKILL.md",
+      "claude_adapter": ".claude/skills/vlog-color-management/SKILL.md",
+      "stage_reference": "process/stage-3-final-color-mix/PROMPT.md",
+      "status": "SPEC_ONLY"
+    },
+    {
+      "id": "vlog-audio-mixing",
+      "stage_contract": "3-audio",
+      "canonical": ".agents/skills/vlog-audio-mixing/SKILL.md",
+      "claude_adapter": ".claude/skills/vlog-audio-mixing/SKILL.md",
+      "stage_reference": "process/stage-3-final-color-mix/PROMPT.md",
+      "status": "SPEC_ONLY"
+    },
+    {
+      "id": "vlog-video-rendering",
+      "stage_contract": "2/3",
+      "canonical": ".agents/skills/vlog-video-rendering/SKILL.md",
+      "claude_adapter": ".claude/skills/vlog-video-rendering/SKILL.md",
+      "stage_reference": "process/stage-2-rough-cut/PROMPT.md",
+      "status": "SPEC_ONLY"
+    },
+    {
+      "id": "vlog-quality-control",
+      "stage_contract": "1R/3/other",
+      "canonical": ".agents/skills/vlog-quality-control/SKILL.md",
+      "claude_adapter": ".claude/skills/vlog-quality-control/SKILL.md",
+      "status": "SPEC_ONLY"
+    },
+    {
+      "id": "vlog-preference-learning",
+      "stage_contract": "optional",
+      "canonical": ".agents/skills/vlog-preference-learning/SKILL.md",
+      "claude_adapter": ".claude/skills/vlog-preference-learning/SKILL.md",
+      "status": "SPEC_ONLY"
+    }
+  ],
+  "legacy_toolkit": ".agents/skills/local-editing-toolkit/SKILL.md",
+  "human_gates": [
+    "WAITING_SELECTION",
+    "WAITING_FINAL"
+  ]
+}

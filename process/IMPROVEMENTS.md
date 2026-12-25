@@ -1,6 +1,8 @@
 # IMPROVEMENTS｜流程改進清單與邏輯漏洞
 
-## V2 改版狀態（規格完成，實作 TODO）
+## V2.1 改版狀態（規格完成，實作 TODO）
+- [x] Agent + Skills 架構、總監入口、registry、證據與偏好規格（詳見 ../AGENT_WORKFLOW.md）。
+- [ ] 影片理解工具 adapter（必須真正檢視像素）、capability discovery、增量調度、偏好建議與使用者確認。
 - [x] 兩種人工 Gate、Stage 1R 自動 QA、Stage 2 選用、Gate B 完稿後才發布，見 `../WORKFLOW_V2.md`。
 - [ ] 通用 engine + 輸入 schema/範圍驗證；修正舊腳本 hardcoded PASS、速度/靜音/缺音軌、快取及色彩範圍。
 - [ ] GUI、project isolation、自動 runner、Apple Silicon 渲染與真實素材測試。

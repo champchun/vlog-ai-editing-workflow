@@ -1,0 +1,12 @@
+---
+name: vlog-media-inventory
+description: Scan and probe user-authorized local family video and photo originals, produce stable source manifests, metadata, technical quality hints, and safe proxy mappings.
+---
+
+# 素材盤點
+
+本 skill 為 repo 專屬操作規格，不是已安裝的雲端工具或完成的 Python 引擎。先遵守根目錄 WORKFLOW_V2.md、AGENT_WORKFLOW.md 及當前 project root；禁止偽造核准、假報能力或使用未授權素材。
+
+需要正式欄位與詳細驗收時，讀取 repo 根目錄相對路徑 `process/stage-0A-local-pre-analysis/PROMPT.md`；只載入本次所需章節。舊腳本僅 implementation reference，不能冒稱支援 V2。
+
+使用 FFprobe、ExifTool、可用本機工具。遞迴列出每支 video/photo，保留 stable clip_id、source sha256、原始路徑、時長、時間 UTC/當地時區證據、解析度/fps、rotation、codec、色彩 profile 及 range/matrix/transfer/primaries、音軌資訊。不同 project 不混用；原檔唯讀。辨識重複來源、失焦、晃動或曝光問題僅作候選標記；不直接排除回憶。proxy 必須保存可核對 1:1 時間映射，僅作檢視，不作正式渲染。輸出原有 Stage 0A metadata_catalog、manifest 與工具版本；失敗明確列出 source 及錯誤，不把漏讀算完成。

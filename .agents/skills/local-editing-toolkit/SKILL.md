@@ -5,6 +5,8 @@ description: Integrates private local video-editing utilities with this reposito
 
 # Local Editing Toolkit
 
+V2.1: this is a capability/tool bridge, not the director. Read AGENT_WORKFLOW.md and skill-registry.json; use vlog-director for orchestration and the relevant vlog-* canonical skill for decisions/contracts. The legacy Stage references below remain implementation guidance. Only actual user Gate A/B approvals count.
+
 Use installed local utilities as implementation tools for this repository. The Stage workflow remains the director and source of truth; a tool may analyze, transform, preview, render, or export, but may not make an unapproved editorial decision.
 
 ## Read the governing specification

@@ -24,3 +24,8 @@ process/workspace/temp/*
 .env.*
 __pycache__/
 .venv/
+
+# Local user preference overrides and agent state (do not publish)
+/editorial_preferences.json
+/config/editorial_preferences.json
+/config/editorial_preferences.local.json
