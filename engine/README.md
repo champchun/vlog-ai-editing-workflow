@@ -18,13 +18,15 @@ V2.1：實作 AGENT_WORKFLOW.md 的 capability adapter、依賴 DAG、project st
 | 0 | `engine.media_inventory`、`local_audio_analysis`、`local_visual_analysis` | 盤點、轉錄、本機看圖 |
 | 1 | `python3 -m engine.build_selection $P` | 讀 `project-output/agent/picks.json`（實際看過素材後才寫）；產生選片計畫、LUT 預覽、清單頁 |
 | 2 | `python3 -m engine.validate_selection $P` | 通過後停在 `WAITING_SELECTION` |
-| 3 | `python3 -m engine.swipe_review $P` | 滑片頁：右 A-roll、左 B-roll、下不要、上回上一支 |
+| 3 | `python3 -m engine.swipe_review $P` | 滑片頁（影片每個候選片段一張卡）：右 A-roll、左 B-roll、下不要、上回上一個 |
 | 4 | `python3 -m engine.record_selection $P marks.txt [--user-confirmation "原話"]` | 沒有使用者確認只存草稿 |
 | 5 | `python3 -m engine.build_timeline $P` | 讀 `project-output/agent/cuts.json` |
 | 6 | `python3 -m engine.render_review $P` | 1080p 審片版、鏡頭編號版、QC |
-| 7 | `python3 -m engine.mix_bgm $P [曲目]` | 僅在使用者要配樂時；每個專案跑一次 |
+| 7 | `python3 -m engine.mix_bgm $P [曲目]` | 僅在使用者要配樂時；加 `--from <shot_id>` 只配該鏡頭到片尾 |
 | 8 | `python3 -m engine.render_master $P --user-confirmation "原話"` | 核准後做 4K 並比對 |
 
 `picks.json`：`events`、`clips`（影片序號 → `[等級, [[起, 訖, 理由]], 備註]`）、`photos`、`rotate`（序號 → `[濾鏡, 角度]`）、`place_candidate`。序號依檔名排序。`cuts.json`：`shots`（`[標籤, 起, 訖, 內容]`）與 `gaps`。
+
+照片設定檔：`project.json` 加 `photo_profile`（`dcp` 絕對路徑、`sha256`、`camera_model`）時，DNG 由 `engine/photo_develop.py` 經 `rawtherapee-cli` 套該 DCP；沒設定則用 `sips`。
 
 限制：只支援 Pocket 4P D-Log／D-Log2 加本機 Mac 硬體編碼；`render_review` 假設來源可取第一條音軌；聲音沒有聽查能力；`mix_bgm` 不能在同一專案重複改版（`r1` 只保存第一版）。

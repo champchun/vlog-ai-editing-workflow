@@ -6,6 +6,7 @@ import json,hashlib,subprocess,datetime,re,sys
 from pathlib import Path
 from engine.media_inventory import atomic_json,sha256
 from engine.dji_color_probe import LUT_DIR
+from engine.photo_develop import develop,profile
 R=Path(sys.argv[1]);O=R/'project-output';S3=O/'stage3_output';T=R/'temp/render4k';T.mkdir(parents=True,exist_ok=True)
 now=lambda:datetime.datetime.now(datetime.timezone.utc).isoformat()
 man=S3/'final_review_manifest.json';m=json.loads(man.read_text());review=S3/'final_review.mp4'
@@ -27,14 +28,14 @@ for x,n in zip(ed['shots'],names):
     fit='scale=3840:2160:force_original_aspect_ratio=decrease'
     tail=f'pad=3840:2160:(ow-iw)/2:(oh-ih)/2,setsar=1,fps={FPS},tpad=stop_mode=clone:stop_duration=1,format=p010le,setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709'
     if x['media_type']=='photo':
-        jpg=T/f"{x['label']}.jpg";subprocess.run(['sips','-s','format','jpeg','-s','formatOptions','95',str(R/r['source_path']),'--out',str(jpg)],check=True,capture_output=True)
+        jpg=T/f"{x['label']}.jpg";develop(R,R/r['source_path'],jpg)
         cmd=['ffmpeg','-v','error','-y','-loop','1','-framerate',FPS,'-i',str(jpg),'-vf',f'{fit}:out_color_matrix=bt709:out_range=tv,{tail}']
     else:
         lut=(LUT_DIR/r['color_route']['lut_filename']).relative_to(Path.cwd())
         vf=f"scale=in_color_matrix=bt709:in_range=tv:out_range=pc,format=gbrpf32le,lut3d=file='{lut}':interp=tetrahedral,{fit}:out_color_matrix=bt709:out_range=tv,{tail}"
         cmd=['ffmpeg','-v','error','-y']+(['-noautorotate'] if x['rotation_deg'] else [])+['-ss',str(x['source_start']),'-i',str(R/r['source_path']),'-map','0:v:0','-vf',vf]
     cmd+=['-an','-c:v','hevc_videotoolbox','-profile:v','main10','-tag:v','hvc1','-b:v','50M','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-color_range','tv','-frames:v',str(N)]
-    dst=T/f"{x['shot_id']}-{hashlib.sha256(json.dumps([cmd,r['source_sha256']]).encode()).hexdigest()[:12]}.mov"
+    dst=T/f"{x['shot_id']}-{hashlib.sha256(json.dumps([cmd,r['source_sha256']]+([profile(R)] if x['media_type']=='photo' and profile(R) else [])).encode()).hexdigest()[:12]}.mov"
     if not dst.exists():
         tmp=T/f"_tmp_{x['shot_id']}.mov";subprocess.run(cmd+[str(tmp)],check=True);tmp.rename(dst)
     assert frames(dst)==N,(x['shot_id'],frames(dst),N)

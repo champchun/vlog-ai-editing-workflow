@@ -6,6 +6,7 @@ import json,hashlib,subprocess,datetime,re,sys
 from pathlib import Path
 from engine.media_inventory import atomic_json,sha256
 from engine.dji_color_probe import LUT_DIR
+from engine.photo_develop import develop,profile
 R=Path(sys.argv[1]);O=R/'project-output';S1=O/'stage1_output';S3=O/'stage3_output';S3.mkdir(exist_ok=True)
 T=R/'temp/render1080';T.mkdir(parents=True,exist_ok=True)
 now=lambda:datetime.datetime.now(datetime.timezone.utc).isoformat()
@@ -17,7 +18,7 @@ FPS='30000/1001'
 def run(c): subprocess.run(c,check=True)
 def finishing_shot(x):
     r=rows[x['clip_id']]
-    if x['media_type']=='photo': return {'shot_id':x['shot_id'],'input':'DNG via sips','lut':None}
+    if x['media_type']=='photo': return {'shot_id':x['shot_id'],'input':'DNG via RawTherapee + DCP' if profile(R) else 'DNG via sips','dcp':profile(R),'lut':None}
     q=r['color_route'];assert q['action']=='APPLY_OFFICIAL_LUT'
     return {'shot_id':x['shot_id'],'lut':q['lut_filename'],'lut_sha256':q['lut_sha256'],'ignore_display_matrix':bool(x['rotation_deg']),'audio_stream':'0:a:0'}
 fp={'project_id':R.name,'edit_decisions_sha256':sha256(S1/'edit_decisions.json'),'color':'official technical LUT only; no creative grade','input_signal':'bt709 matrix, limited range',
@@ -31,7 +32,7 @@ for x in ed['shots']:
     fit='scale=1920:1080:force_original_aspect_ratio=decrease'
     tail=f'pad=1920:1080:(ow-iw)/2:(oh-ih)/2,setsar=1,fps={FPS},format=yuv420p,setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709'
     if x['media_type']=='photo':
-        jpg=T/f"{x['label']}.jpg";run(['sips','-s','format','jpeg','-s','formatOptions','95',str(R/r['source_path']),'--out',str(jpg)])
+        jpg=T/f"{x['label']}.jpg";develop(R,R/r['source_path'],jpg)
         cmd=['ffmpeg','-v','error','-y','-loop','1','-framerate',FPS,'-i',str(jpg),'-f','lavfi','-i','anullsrc=r=48000:cl=stereo','-vf',f'{fit}:out_color_matrix=bt709:out_range=tv,{tail}']
     else:
         lut=(LUT_DIR/r['color_route']['lut_filename']).relative_to(Path.cwd())
@@ -39,7 +40,7 @@ for x in ed['shots']:
         cmd=['ffmpeg','-v','error','-y']+(['-noautorotate'] if x['rotation_deg'] else [])+['-ss',str(x['source_start']),'-i',str(R/r['source_path']),'-map','0:v:0','-map','0:a:0','-vf',vf,
              '-af',f'aresample=48000,afade=t=in:d=0.03,afade=t=out:st={d-0.03}:d=0.03,apad']
     cmd+=enc
-    key=hashlib.sha256(json.dumps([cmd,r['source_sha256']]).encode()).hexdigest()[:12]
+    key=hashlib.sha256(json.dumps([cmd,r['source_sha256']]+([profile(R)] if x['media_type']=='photo' and profile(R) else [])).encode()).hexdigest()[:12]
     dst=T/f"{x['shot_id']}-{key}.mov"
     if not dst.exists():
         tmp=T/f"_tmp_{x['shot_id']}.mov";run(cmd+[str(tmp)]);tmp.rename(dst)

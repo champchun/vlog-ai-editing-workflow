@@ -6,6 +6,7 @@ import json,hashlib,subprocess,datetime,html,sys
 from pathlib import Path
 from engine.media_inventory import atomic_json,sha256
 from engine.dji_color_probe import LUT_DIR
+from engine.photo_develop import develop,profile
 
 ROOT=Path(sys.argv[1]); OUT=ROOT/'project-output'
 MD=OUT/'stage0d_master_review'; PV=MD/'previews'; PV.mkdir(parents=True,exist_ok=True)
@@ -61,7 +62,7 @@ for n,r in enumerate(videos,1):
     print(n,used,flush=True)
 (PV/'photos').mkdir(exist_ok=True)
 for n,r in enumerate(photos,1):
-    subprocess.run(['sips','-s','format','jpeg','-Z','960',str(ROOT/r['source_path']),'--out',str(PV/'photos'/f'P{n:02d}.jpg')],check=True,capture_output=True)
+    develop(ROOT,ROOT/r['source_path'],PV/'photos'/f'P{n:02d}.jpg',960)
 now=datetime.datetime.now(datetime.timezone.utc).isoformat()
 plan={'project_id':ROOT.name,'schema_version':2,'revision':1,'created_at':now,'media_manifest_sha256':sha256(INV/'media_manifest.json'),
   'events':[{'event_id':e,'summary':t,'clips':[f'V{i:02d}' for i in m],'place':None} for e,t,m in EVENTS],

@@ -14,4 +14,16 @@ class ParseTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse('V09: A-roll',PLAN)
 
+SEG={'sources':[{'label':'V01','tier':'RECOMMEND'},{'label':'P01','tier':'SKIP'}],
+     'candidates':[{'label':'V01','candidate_id':'V01-1','start':0,'end':5},{'label':'V01','candidate_id':'V01-2','start':8,'end':12}]}
+
+class SegmentTest(unittest.TestCase):
+    def test_each_segment_is_marked_separately(self):
+        self.assertEqual(parse('V01-2: 不要\nP01: A-roll',SEG)[0],{'V01-1':'A','V01-2':'X','P01':'A'})
+
+    def test_whole_video_line_covers_segments_and_segment_line_wins(self):
+        self.assertEqual(parse('V01-2: A-roll\nV01: B-roll',SEG)[0],{'V01-1':'B','V01-2':'A','P01':'X'})
+        with self.assertRaises(ValueError):
+            parse('V01-3: A-roll',SEG)
+
 if __name__=='__main__':unittest.main()

@@ -10,14 +10,16 @@ now=lambda:datetime.datetime.now(datetime.timezone.utc).isoformat()
 plan=json.loads((M/'selection_plan.json').read_text())
 ap=M/'selection_approval.json'
 assert ap.exists(),'No Gate A approval; run engine.record_selection after the user confirms'
-marks=json.loads((M/'human_review.json').read_text())['marks'];src={s['label']:s for s in plan['sources']}
-appr=json.loads(ap.read_text())
+src={s['label']:s for s in plan['sources']}
+appr=json.loads(ap.read_text());picked={x['label']:x for x in appr['approved_selection']}
+def role_of(l,a,b):  # role of the approved segment holding this cut
+    return next((r for x,y,r in picked[l].get('range_roles',[]) if x-1e-3<=a and b<=y+1e-3),picked[l]['role'])
 cuts=json.loads((O/'agent/cuts.json').read_text());CUTS=cuts['shots']  # [label, in, out, content]
 shots=[];t=0.0
 for k,(l,a,b,what) in enumerate(CUTS,1):
     s=src[l];d=round(b-a,3)
     shots.append({'shot_id':f'S{k:02d}','label':l,'clip_id':s['clip_id'],'source_sha256':s['source_sha256'],'media_type':s['media_type'],
-      'role':'B_ROLL' if marks[l]=='B' else 'A_ROLL','source_start':a,'source_end':b,'timeline_start':round(t,3),'timeline_end':round(t+d,3),'speed':1.0,
+      'role':role_of(l,a,b),'source_start':a,'source_end':b,'timeline_start':round(t,3),'timeline_end':round(t+d,3),'speed':1.0,
       'rotation_deg':s.get('preview_rotation_deg',0),'audio_strategy':'silence' if s['media_type']=='photo' else 'original','content':what})
     t+=d
 S1=O/'stage1_output';S1.mkdir(exist_ok=True);h=sha256(ap)
@@ -34,7 +36,9 @@ c('within_allowed_ranges',all(allow[x['label']]['role']!='SKIP' and (x['media_ty
   [x['shot_id'] for x in shots if x['media_type']!='photo' and not any(a-1e-3<=x['source_start'] and x['source_end']<=b+1e-3 for a,b in allow[x['label']]['allowed_ranges'])])
 c('no_source_overlap',all(not(a['label']==b['label'] and a['source_start']<b['source_end'] and b['source_start']<a['source_end']) for i,a in enumerate(shots) for b in shots[i+1:]))
 c('timeline_contiguous',all(abs(a['timeline_end']-b['timeline_start'])<0.01 for a,b in zip(shots,shots[1:])))
-c('approved_all_used',not [l for l,x in allow.items() if x['role']!='SKIP' and l not in used])
+unused=[[l,a,b] for l,x in allow.items() if x['role']!='SKIP' for a,b in x['allowed_ranges']
+        if not any(s['label']==l and (s['media_type']=='photo' or (s['source_start']<b and s['source_end']>a)) for s in shots)]
+c('approved_all_used',not unused,unused)
 chk['speech_integrity']={'status':'NOT_VERIFIED','detail':'cut points not auditioned; ASR only'}
 ov='FAIL' if any(v['status']=='FAIL' for v in chk.values()) else 'PASS_WITH_WARNINGS'
 hashes={'selection_approval_sha256':h,**{f'{n}_sha256':sha256(S1/f'{n}.json') for n in ('edit_decisions','story_plan','coverage_gaps')}}

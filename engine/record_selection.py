@@ -10,16 +10,26 @@ ROLE={'A':'A_ROLL','B':'B_ROLL','X':'SKIP'}
 NAMES={'A-roll':'A','採用':'A','B-roll':'B','不要':'X','略過':'X'}
 DEFAULT={'RECOMMEND':'A','OPTIONAL':'X','UNCERTAIN':'X','SKIP':'X'}
 
+def units(plan,label):
+    """Markable ids of one source: its candidate segments, or the source itself."""
+    return [c['candidate_id'] for c in plan.get('candidates',[]) if c['label']==label and 'candidate_id' in c and c.get('start') is not None] \
+        if not label.startswith('P') else [label]
+
 def parse(text,plan):
-    """Return (marks for every source, notes). Unmarked sources follow the recommendation."""
-    marks={s['label']:DEFAULT[s['tier']] for s in plan['sources']};notes={}
+    """Return (marks per segment/photo, notes). "V01: ..." covers all its segments; unmarked follow the recommendation."""
+    owned={s['label']:units(plan,s['label']) or [s['label']] for s in plan['sources']}
+    marks={u:DEFAULT[s['tier']] for s in plan['sources'] for u in owned[s['label']]};notes={}
+    lines=[]
     for line in text.splitlines():
-        match=re.match(r'\s*([VP]\d+)\s*[:：]\s*(A-roll|採用|B-roll|不要|略過)?\s*(.*)$',line)
-        if not match:continue
-        label,name,note=match.groups()
-        if label not in marks:raise ValueError(f'Unknown source {label}')
-        if name:marks[label]=NAMES[name]
-        if note:notes[label]=note
+        match=re.match(r'\s*([VP]\d+(?:-\d+)?)\s*[:：]\s*(A-roll|採用|B-roll|不要|略過)?\s*(.*)$',line)
+        if match:lines.append(match.groups())
+    # whole-source lines first, so a segment line wins whatever the order
+    for key,name,note in sorted(lines,key=lambda x:'-' in x[0]):
+        targets=owned.get(key) or ([key] if key in marks else None)
+        if not targets:raise ValueError(f'Unknown source {key}')
+        if name:
+            for u in targets:marks[u]=NAMES[name]
+        if note:notes[key]=note
     return marks,notes
 
 def main(argv=None):
@@ -36,13 +46,17 @@ def main(argv=None):
     atomic_json(m/'human_review.json',{'selection_plan_sha256':plan_hash,'marks':marks,'confirmation_text':a.user_confirmation,'actor':'user'})
     selected=[]
     for s in plan['sources']:
-        label=s['label'];mark=marks[label];allowed=[]
-        if mark!='X':
-            allowed=[[c['start'],c['end']] for c in plan['candidates'] if c['label']==label]
-            if s['media_type']=='photo':allowed=[[0,0]]
-            if not allowed:raise SystemExit(f'{label} was accepted but has no candidate range; add one and revise the plan')
-        selected.append({'label':label,'clip_id':s['clip_id'],'source_sha256':s['source_sha256'],'role':ROLE[mark],'allowed_ranges':allowed,
-                         'must_keep_ranges':[],'excluded_ranges':[] if mark!='X' else [[0,s.get('duration',0)]]})
+        label=s['label'];ids=units(plan,label) or [label]
+        segs={c.get('candidate_id'):[c['start'],c['end']] for c in plan['candidates'] if c['label']==label}
+        chosen=[u for u in ids if marks[u]!='X']
+        if s['media_type']=='photo':ranges=[[0,0,ROLE[marks[label]]]] if chosen else []
+        else:
+            if chosen and not segs:raise SystemExit(f'{label} was accepted but has no candidate range; add one and revise the plan')
+            ranges=[segs[u]+[ROLE[marks[u]]] for u in chosen]
+        role='SKIP' if not chosen else 'A_ROLL' if any(marks[u]=='A' for u in chosen) else 'B_ROLL'
+        excluded=[[0,s.get('duration',0)]] if not chosen else [segs[u] for u in ids if u in segs and marks[u]=='X']
+        selected.append({'label':label,'clip_id':s['clip_id'],'source_sha256':s['source_sha256'],'role':role,'allowed_ranges':[r[:2] for r in ranges],
+                         'range_roles':ranges,'must_keep_ranges':[],'excluded_ranges':excluded})
     atomic_json(ap,{'project_id':root.name,'selection_plan_sha256':plan_hash,'human_review_sha256':sha256(m/'human_review.json'),
                     'media_manifest_sha256':plan['media_manifest_sha256'],'approved_selection':selected,'decision':'APPROVED','actor':'user','approved_at':now})
     print('Gate A approval recorded.')

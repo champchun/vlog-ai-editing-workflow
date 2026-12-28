@@ -6,8 +6,12 @@ import json,re,shutil,subprocess,datetime,sys
 from pathlib import Path
 import numpy as np
 from engine.media_inventory import atomic_json,sha256
-R=Path(sys.argv[1]);O=R/'project-output';S3=O/'stage3_output';T=R/'temp/render1080'
-BGM=Path(sys.argv[2] if len(sys.argv)>2 else 'process/stage-3-final-color-mix/assets/bgm/2026-09-13_06_01_09.wav');SR=48000
+# 加 --from <shot_id> 時只從該鏡頭配到片尾（例如最後的照片段），前面的原聲不加音樂
+ARGS=sys.argv[1:];FROM=None
+if '--from' in ARGS:
+    i=ARGS.index('--from');FROM=ARGS[i+1];del ARGS[i:i+2]
+R=Path(ARGS[0]);O=R/'project-output';S3=O/'stage3_output';T=R/'temp/render1080'
+BGM=Path(ARGS[1] if len(ARGS)>1 else 'process/stage-3-final-color-mix/assets/bgm/2026-09-13_06_01_09.wav');SR=48000
 now=datetime.datetime.now(datetime.timezone.utc).isoformat()
 # keep revision 1
 r1=S3/'r1';r1.mkdir(exist_ok=True)
@@ -26,10 +30,16 @@ while len(loop)<N:
     loop=np.concatenate([loop[:-X],loop[-X:]*np.cos(ramp)+music[:X]*np.sin(ramp),music[X:]]);loops+=1
 bgm=loop[:N].astype(np.float32)
 base=-23.0;duck=-7.0;gain=10**((base-loud(BGM)[0])/20)
+ed=json.loads((O/'stage1_output/edit_decisions.json').read_text())
+start=0.0
+if FROM:
+    start=next(x['timeline_start'] for x in ed['shots'] if x['shot_id']==FROM);k=int(start*SR)
+    bgm=np.concatenate([np.zeros((k,2),np.float32),bgm[:N-k]])
+    base=-16.0;gain=10**((base-loud(BGM)[0])/20)  # 沒有人聲要讓，音樂本身就是主音量
 # speech windows from ASR (unlistened), merged so the music does not pump
-ed=json.loads((O/'stage1_output/edit_decisions.json').read_text());wins=[]
+wins=[]
 for x in ed['shots']:
-    if x['media_type']!='video':continue
+    if x['media_type']!='video' or x['timeline_start']<start:continue
     a=json.loads((O/f"stage0a_output/audio-r1/{x['clip_id']}.json").read_text())
     for s in (a['streams'][0]['segments'] if a['streams'] else []):
         for w in s['words'] or [s]:
@@ -43,7 +53,7 @@ step=SR//100;t=np.arange(0,N,step)/SR;env=np.zeros(len(t))
 for a,b in merged:  # 0.8 s down, 1.5 s back up
     shape=np.clip(np.minimum((t-(a-0.8))/0.8,((b+1.5)-t)/1.5),0,1);env=np.minimum(env,duck*shape)
 g=10**(np.interp(np.arange(N)/SR,t,env)/20)*gain
-g[:SR]*=np.linspace(0,1,SR);g[-4*SR:]*=np.linspace(1,0,4*SR)
+k=int(start*SR);g[:k]=0;g[k:k+SR]*=np.linspace(0,1,SR);g[-4*SR:]*=np.linspace(1,0,4*SR)
 mix=(voice+bgm*g[:,None]).astype(np.float32)
 (T/'mix.f32').write_bytes(mix.tobytes())
 final=S3/'final_review.mp4';inp=['-f','f32le','-ar',str(SR),'-ac','2','-i',str(T/'mix.f32')]
@@ -55,8 +65,8 @@ if abs(I+16)>0.5:mux(round(-16-I,2));I,TP=loud(final)
 lab=S3/'final_review_labeled.mp4'
 subprocess.run(['ffmpeg','-v','error','-y','-i',str(r1/'final_review_labeled.mp4'),'-i',str(final),'-map','0:v','-map','1:a','-c','copy','-movflags','+faststart',str(lab)],check=True)
 fp=json.loads((r1/'finishing_plan.json').read_text())
-fp.update(revision=2,audio='original audio plus BGM; BGM continuous, -7 dB under ASR speech (0.8 s down, 1.5 s up), master about -16 LUFS',
-  bgm={'file':str(BGM),'sha256':sha256(BGM),'rights':'user-designated track already used in this repository','requested_by':'user','base_lufs':base,'duck_db':duck,'loops':loops,'crossfade_s':3,'auditioned':False,'speech_windows':[[round(a,2),round(b,2)] for a,b in merged]})
+fp.update(revision=2,audio=(f'original audio; BGM only from {FROM} ({start} s) to the end, 1 s fade in, 4 s fade out, master about -16 LUFS' if FROM else 'original audio plus BGM; BGM continuous, -7 dB under ASR speech (0.8 s down, 1.5 s up), master about -16 LUFS'),
+  bgm={'file':str(BGM),'sha256':sha256(BGM),'rights':'user-designated track already used in this repository','requested_by':'user','from_shot':FROM,'start_s':start,'base_lufs':base,'duck_db':duck,'loops':loops,'crossfade_s':3,'auditioned':False,'speech_windows':[[round(a,2),round(b,2)] for a,b in merged]})
 atomic_json(S3/'finishing_plan.json',fp)
 info=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(final)],text=True))
 dur=float(info['format']['duration'])

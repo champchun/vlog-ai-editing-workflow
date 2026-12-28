@@ -1,4 +1,6 @@
-"""Swipe review page: right = A-roll, left = B-roll, down = skip, up = previous clip.
+"""Swipe review page: right = A-roll, left = B-roll, down = skip, up = previous card.
+
+Every candidate range of a video is its own card (V01-1, V01-2…); photos are one card each.
 
 Run from the repository root:  python3 -m engine.swipe_review projects/<project_id>
 """
@@ -10,8 +12,12 @@ TN={'RECOMMEND':'推薦','OPTIONAL':'可選','UNCERTAIN':'待確認','SKIP':'建
 items=[]
 for s in plan['sources']:
     l=s['label'];photo=s['media_type']=='photo'
-    items.append({'l':l,'photo':photo,'src':f'previews/photos/{l}.jpg' if photo else f'previews/{l}.mp4','tier':TN[s['tier']],'note':s['note'],
-                  'ranges':[[c['start'],c['end'],c['reason']] for c in plan['candidates'] if c['label']==l]})
+    base={'src':f'previews/photos/{l}.jpg' if photo else f'previews/{l}.mp4','photo':photo,'tier':TN[s['tier']]}
+    segs=[c for c in plan['candidates'] if c['label']==l]
+    if photo or not segs:
+        items.append({**base,'l':l,'title':l,'note':s['note'],'range':None});continue
+    for k,c in enumerate(segs,1):
+        items.append({**base,'l':c['candidate_id'],'title':f"{l} 第 {k}/{len(segs)} 段　{c['start']:g}–{c['end']:g}s",'note':c['reason'],'range':[c['start'],c['end']]})
 page=r'''<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>滑片選片</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#111;color:#eee;font-family:-apple-system,sans-serif}
@@ -23,27 +29,27 @@ button{font-size:15px;padding:8px 14px;margin:3px;border-radius:8px;border:0;bac
 button.on{background:#2e7d32}a{color:#8cf}textarea{width:100%;height:55vh}#end{display:none;padding:14px;overflow:auto;height:100%;box-sizing:border-box}
 </style>
 <div id="app"><header id="info"></header><div id="stage"><div id="card"></div><div id="flash"></div></div>
-<footer><div id="ranges"></div>
-<button data-a="B">← B-roll</button><button data-a="A">A-roll →</button><button data-a="X">↓ 不要</button><button data-a="P">↑ 上一支</button>
+<footer>
+<button data-a="B">← B-roll</button><button data-a="A">A-roll →</button><button data-a="X">↓ 不要</button><button data-a="P">↑ 上一個</button>
 <button id="snd">開聲音</button><button id="done">結束並匯出</button> <a href="master_review.html">清單版</a></footer></div>
 <div id="end"><h2>匯出</h2><p>複製下面文字貼回對話，並寫「確認選片」。沒標的照 AI 建議。</p><textarea id="o"></textarea><br><button id="copy">複製</button><button id="back">回去繼續</button><button id="reset">全部清掉</button></div>
 <script>
-const ITEMS=__DATA__, KEY='quick-__REV__', NAME={A:'A-roll',B:'B-roll',X:'不要'};
-let marks={},i=0,muted=true,lock=false,stopAt=null;
+const ITEMS=__DATA__, KEY='seg-__REV__', NAME={A:'A-roll',B:'B-roll',X:'不要'};
+let marks={},i=0,muted=true,lock=false;
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s){marks=s.marks||{};i=Math.min(s.i||0,ITEMS.length-1)}}catch(e){}
 const $=id=>document.getElementById(id);
 function save(){try{localStorage.setItem(KEY,JSON.stringify({marks,i}))}catch(e){}}
-function show(){const it=ITEMS[i];stopAt=null;
- $('info').textContent=`${i+1}/${ITEMS.length}　${it.l}　AI：${it.tier}　我的：${NAME[marks[it.l]]||'未標'}${it.note?'　｜'+it.note:''}`;
+function show(){const it=ITEMS[i];
+ $('info').textContent=`${i+1}/${ITEMS.length}　${it.title}　AI：${it.tier}　我的：${NAME[marks[it.l]]||'未標'}${it.note?'　｜'+it.note:''}`;
  const c=$('card');c.innerHTML='';c.style.transform='';
  const m=document.createElement(it.photo?'img':'video');m.src=it.src;
- if(!it.photo){m.autoplay=true;m.loop=true;m.muted=muted;m.playsInline=true;m.ontimeupdate=()=>{if(stopAt!==null&&m.currentTime>=stopAt){m.pause();stopAt=null}}}
+ if(!it.photo){m.autoplay=true;m.loop=true;m.muted=muted;m.playsInline=true;
+  if(it.range){const[a,b]=it.range;m.onloadedmetadata=()=>{m.currentTime=a};m.ontimeupdate=()=>{if(m.currentTime>=b||m.currentTime<a-0.5)m.currentTime=a}}}
  c.appendChild(m);
- $('ranges').innerHTML='';it.ranges.forEach(r=>{const b=document.createElement('button');b.textContent=`▶ ${r[0]}–${r[1]}s ${r[2]}`;b.onclick=()=>{m.currentTime=r[0];stopAt=r[1];m.play()};$('ranges').appendChild(b)});
  document.querySelectorAll('[data-a]').forEach(b=>b.classList.toggle('on',b.dataset.a===marks[it.l]));save()}
 function act(a){if(lock||$('end').style.display==='block')return;lock=true;
  const move={A:'translateX(40%)',B:'translateX(-40%)',X:'translateY(30%)',P:'translateY(-30%)'}[a];
- $('card').style.transform=move;$('flash').textContent=a==='P'?'上一支':NAME[a];
+ $('card').style.transform=move;$('flash').textContent=a==='P'?'上一個':NAME[a];
  if(a!=='P')marks[ITEMS[i].l]=a;
  setTimeout(()=>{$('flash').textContent='';lock=false;
   if(a==='P'){i=Math.max(0,i-1);show()}else if(i<ITEMS.length-1){i++;show()}else{show();finish()}},220)}
