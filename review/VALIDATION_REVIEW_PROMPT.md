@@ -207,7 +207,8 @@ V2 驗收以根目錄 WORKFLOW_V2.md 為最高優先規格：逐項獨立重算 
 - approved timeline integrity
 - color profile safety
 - D-Log / D-Log2 LUT 對應正確
-- unknown profile 不套 LUT
+- unknown profile 不套 LUT；選入且無可信色彩路徑則 BLOCKED，未選入僅 warning
+- Pocket 4P Color Follows 逐原始檔核對 DJI 私有 gamma、型號、原始訊號與 LUT hash；不以 1x/3x、BT.709 通用標籤或 proxy 判定 gamma；同場景補償需可追溯前後證據，不能重複套 LUT
 - shot matching
 - dialogue clarity / BGM ducking / audio sync
 - final QC

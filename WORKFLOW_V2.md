@@ -25,7 +25,7 @@ DJI Pocket 4P 家庭／旅遊素材；AI 先分析與推薦，使用者只在選
 任何依賴改變均使下游核准／快取失效；腳本不得自行寫入 actor=user。獨立驗證使用 PASS、PASS_WITH_WARNINGS（已驗證的非阻擋問題）、FAIL、NOT_VERIFIED、NOT_APPLICABLE。未驗證關鍵項目阻擋進階或發布；聽查未做不得宣稱已聽。對無音軌素材或 mute 使用等長靜音軌；音訊長度不等同同步。不得默默夾短、改順序、捏造對話或跳過。
 
 ## Mac mini 輸出與素材
-預設技術 LUT-only、自然原音，無額外創意調色；僅在確認拍攝 profile 時選對應官方 D-Log／D-Log2 LUT；Normal 不套；unknown 先標記，不可猜測。完整保存輸入 range/matrix/transfer/primaries、原始 rotation/FPS；明確處理 YUV↔RGB、正確輸出 Rec.709 SDR（BT.709 primaries/transfer/matrix、limited range），不能只改標籤。優先 4K 10-bit HEVC/hvc1 + AAC 48kHz，依專案主要素材選 30/60fps 或其他明確設定；不同長寬比等比例處理，不拉伸。VideoToolbox 優先並實測支援，不支援須明確回報及選定備援；不可把 CPU 濾鏡宣稱 GPU 加速。Mac/iPhone 首次測試含白天、室內、膚色，比對 ffprobe 與 QuickTime/照片；不同播放器 Gamma 差異不靠強制標籤解決。BGM 預設關閉，可在專案選用使用者有權使用或生成的資源；保留對話、笑聲，禁止自動下載／補造現場音。
+預設技術 LUT-only、自然原音，無額外創意調色；Pocket 4P Color Follows 逐支原始 MP4/MOV 讀 DJI 私有 ColorGammaSxS（FFprobe／ExifTool），確認機型與 D-Log／D-Log2 後選對應官方 LUT；Normal/Rec.709 不套；unknown、衝突或未支援 profile 的選入鏡頭須自動回查，仍不可確認則 BLOCKED，不猜測、不當成 Rec.709。已還原 proxy 僅供審片，正式渲染由原片套用一次。還原後同場景相鄰鏡頭有證據顯示明顯色彩／曝光跳變時允許保守技術補償（可停用），不強制不同場景統一、不做創意 look；保存前後檢視與參數。完整保存輸入 range/matrix/transfer/primaries、原始 rotation/FPS；明確處理 YUV↔RGB、正確輸出 Rec.709 SDR（BT.709 primaries/transfer/matrix、limited range），不能只改標籤。優先 4K 10-bit HEVC/hvc1 + AAC 48kHz，依專案主要素材選 30/60fps 或其他明確設定；不同長寬比等比例處理，不拉伸。VideoToolbox 優先並實測支援，不支援須明確回報及選定備援；不可把 CPU 濾鏡宣稱 GPU 加速。Mac/iPhone 首次測試含白天、室內、膚色，比對 ffprobe 與 QuickTime/照片；不同播放器 Gamma 差異不靠強制標籤解決。BGM 預設關閉，可在專案選用使用者有權使用或生成的資源；保留對話、笑聲，禁止自動下載／補造現場音。
 
 ## 實作狀態
-本分支先交付規格、驗收合約與 project-local Skills（見 AGENT_WORKFLOW.md）；既有 Python 腳本（含硬編碼的旅行資料、舊 Gate、1080p、8-bit 及固定 BGM）是舊版 implementation/example，不能依 V2 文檔直接宣稱支援。下一步先建立通用 engine、驗證器與回歸測試，再擴充 GUI；未實作功能記 TODO。不要將原始素材、人物、GPS、私人音樂、審片及輸出上傳 GitHub。
+本分支先交付規格、驗收合約、獨立 DJI metadata helper（engine/dji_color_probe.py）與 project-local Skills（見 AGENT_WORKFLOW.md）；既有 Python 腳本（含硬編碼的旅行資料、舊 Gate、1080p、8-bit 及固定 BGM）是舊版 implementation/example，不能依 V2 文檔直接宣稱支援。下一步先建立通用 engine、驗證器與回歸測試，再擴充 GUI；未實作功能記 TODO。不要將原始素材、人物、GPS、私人音樂、審片及輸出上傳 GitHub。

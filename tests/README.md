@@ -9,3 +9,7 @@
 未執行測試不能聲稱通過。
 
 - V2.1：視覺實際看過才標 REVIEWED、未檢視不作安全略過、ASR≠聽查、無外部傳輸權限不得上傳、工具缺失 BLOCKED。驗證 registry/skill 路徑、調度依賴、平行分析、有限重試、確切失效重算及斷點續跑。偏好提議未核准不生效，不新增第三個 Gate。實際自動化測試尚未實作。
+
+### Color Follows
+- `python3 -m unittest discover -s tests -p test_dji_color_probe.py -v`：metadata fixtures 覆蓋 D-Log、D-Log2、Normal、缺欄位、未知/不支援 gamma、機型不符、跨工具與同工具重複 gamma 衝突、ExifTool fallback。此為單元測試，並非 DJI 原片實測。
+- 待 Mac 實測：韌體 01.03.25.54 原始 1x D-Log2、3x D-Log、切回 1x、Normal；另取同景對照片（含膚色／室內外、高光），對照相機設定、兩工具 metadata、每支實際 LUT、range/matrix、10-bit 輸出與 QuickTime/iPhone；抽查無雙重 LUT、未選入 unknown 不阻擋、選入 unknown/缺 LUT 阻擋、同場景補償前後及跨場景保留自然差異。不得把模擬資料當真實拍攝測試。

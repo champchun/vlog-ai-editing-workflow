@@ -14,3 +14,5 @@ description: Actually inspect timestamped visual frames or available video windo
 - 每支影片先依時長分布抽樣，短片可取開頭、中段、結尾；長片優先按場景變化及均勻時間取樣。取樣密度、時間間距與檢視限制必須記錄；不能聲稱看過未取樣的整個區段。重要／不確定／快速反應區段再密集取樣或播放短片，查看前後文。抽幀不等於連續看完；若無法看影片，標 NOT_VERIFIED 並列原因。
 - 以客觀所見為主：人物動作、自然表情、互動、場景、鏡頭穩定度；不能猜身分或內心。保留普通日常、反應及有回憶價值的音聲候選。
 - 記錄 visual_evidence.json：project_id、clip_id、source_sha256、實際工具／模型、inspected_intervals、frame_times、sample_mode、證據引用、observations、confidence、unreviewed_intervals、limitations。產出 Stage 0B 正式相容 artifacts；有實際查看才能標 REVIEWED。ASR 不能代替畫面，畫面不能代替聲音。
+
+色彩檢視：優先使用依原片可信 gamma 技術還原、具時間映射與 transform provenance 的預覽；不得對已 Rec.709 還原預覽再套 LUT。未能安全還原時標記限制，不因 Log 原始灰色畫面直接判定曝光／色彩問題。

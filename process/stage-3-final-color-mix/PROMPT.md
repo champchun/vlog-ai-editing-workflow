@@ -36,7 +36,7 @@ BGM 預設關閉；只有使用者允許且來源具有合法使用權時，依�
 - 不得依 LUT 檔名反推素材 profile。
 - ffprobe 顯示 bt709 不足以證明素材就是 Rec.709，也不足以決定 D-Log / D-Log2。
 - Profile 判定優先：Camera/DJI metadata > user project override > reliable sidecar/known shooting setting > visual appearance 僅輔助。
-- 若 `color_profile=unknown`，兩個 LUT 都不得使用；只做安全的 exposure、white balance、contrast、saturation 與 shot matching。
+- 若 `color_profile=unknown`，兩個 LUT 都不得使用；選入鏡頭須先自動重新探測或以可靠證據解決，仍未知則 BLOCKED，不把未知 Log 當 Rec.709 交付。
 - 同一支素材只能使用與其已確認輸入 profile 相符的 LUT。
 - Execution Log 必須記錄每支套用 LUT 的 source clip、確認的 input profile、使用的 LUT filename 與判定依據。
 
@@ -51,7 +51,7 @@ Stage 3 啟動時先回報資源偵測狀態：
 - D-Log2 LUT：FOUND / MISSING
 - D-Log LUT：FOUND / MISSING
 
-資源檔缺失本身不應讓已可完成的 Final Render 阻擋；但若某 Clip 確認需要特定 technical LUT 而該 LUT 不存在，必須記錄 `TECHNICAL_LUT_MISSING`，不得拿另一個 LUT 替代。
+未使用的資源缺失不阻擋；若已選入 Clip 確認需要特定 technical LUT 而該 LUT 不存在，必須記錄 `TECHNICAL_LUT_MISSING` 並阻擋正式輸出，不得拿另一個 LUT 替代。
 
 ## Timeline Integrity
 完全依 edit_decisions 重建 Shot Order、cut_start/end、speed、reframe、audio strategy。允許極少 technical frame cleanup、audio fade、J/L cut smoothing，但不得新增/刪除/重排 Shot 或大幅改 cut point。若發現故事拖沓或 Shot 應更換，記錄 `EDITORIAL_REVIEW_REQUIRED`，不自行重剪。
@@ -62,15 +62,20 @@ Stage 3 啟動時先回報資源偵測狀態：
 ## Color Profile Safety
 ffprobe bt709 tag 不等於素材真實 Rec.709。Profile 判定優先：Camera/DJI metadata > user project override > reliable sidecar/known shooting setting > visual appearance 僅輔助。無法可靠確認就 `color_profile=unknown`，不得猜。
 
-只有確認 D-Log/D-Log2 才可使用上述對應 Technical LUT。禁止「所有 DJI 影片套同一 LUT」。Unknown 不套 technical LUT，只做安全的 exposure、white balance、contrast、saturation 與 shot matching，不假裝知道 gamma。
+只有確認 D-Log/D-Log2 才可使用上述對應 Technical LUT。禁止「所有 DJI 影片套同一 LUT」。Unknown、相機型號未確認、證據衝突、HLG/D-Log M 等未支援 profile 不套上述 LUT；選入鏡頭無可信轉換路徑則 BLOCKED。未選入素材僅列 warning。
+
+### Color Follows / 逐檔路由
+逐 Shot 以 source SHA-256 對應 Stage 0A 原始 gamma 及型號證據，按 source 選 LUT：`D-Log2`→V1.0 size65，`D-Log`→V2.0 size33，`Rec.709`→不套還原 LUT。兩個 LUT 為 Pocket 4P 專用，查實際檔案/hash，缺失阻擋需該 LUT 的選入鏡頭。不能用 1x/3x 或標準 bt709 代替 gamma，亦不需知道 Color Follows 開關。
+- 在實際確認輸入 matrix/range 後，轉高精度 RGB、套正確 LUT（tetrahedral）、轉 Rec.709 YUV limited，明確輸出 BT.709 primaries/transfer/matrix/range；不得用 setparams/標籤取代像素轉換。來源 range/matrix 不明或不支援則不硬套固定假設，記錄阻擋原因；先以實際機型檔測試 Mac/iPhone 顯示。
+- finishing_plan 逐來源保存 gamma raw evidence、source hash、LUT filename/hash、input signal、pixel conversion、輸出 signaling、工具版本；每 shot 另記 transform history、技術補償與證據。預覽已還原不可再次套 LUT；正式渲染從 Original 一次套用，快取依色彩路由與完整參數失效。
 
 ## Final Color
 逐 Shot 檢查 exposure、white balance、contrast、saturation、skin tone、高光、黑位；使用 waveform/IRE 輔助。Black 約 0–10 IRE、midtone 約 30–70、自然膚色常約 50–75、避免高光長時間卡 100；這些是參考不是死值。水族館暗場保留氛圍，不要硬拉成白天。室內暖光、戶外環境色可保留自然感。
 
-預設只使用正確官方 Technical LUT，額外逐鏡創意調色或 shot matching 須由專案設定啟用。色彩實際轉換與 metadata/QC 詳見 WORKFLOW_V2.md；未知 profile 不猜。
+預設只使用正確官方 Technical LUT；同一場景相鄰鏡頭還原後若實際檢視確認有明顯曝光／WB／對比跳變，可預設自動作保守技術補償（專案可停用），額外創意調色仍須由專案設定啟用。不因 1x/3x 差異就強制調色。色彩實際轉換與 metadata/QC 詳見 WORKFLOW_V2.md；未知 profile 不猜。
 
 ## Shot Matching 執行證據
-每個 Scene 選具代表性的參考 Shot，逐鏡記錄曝光/WB/對比/膚色調整或無需調整的理由，抽查相鄰鏡頭前後對比。不同室內/戶外/夜間可採不同基準，不把全片壓到同一 IRE/Gamma；保留場景原有明暗與光色差異。技術 LUT 仍依可靠 profile 證據選擇，不能以分群推定 profile。
+每個 Scene 選具代表性的參考 Shot，優先檢查相鄰 1x/3x 且同一場景、相近光線與主體的畫面；實際看還原後的影格、波形及膚色／高光，逐鏡記錄參考 shot/timecode、曝光/WB/對比調整參數、前後差異或無需調整的理由。無可比證據時保留 LUT-only；發現過度調整／剪裁／色偏則回退，不以平均亮度自動硬配。不同室內/戶外/夜間可採不同基準，不把全片壓到同一 IRE/Gamma；保留場景原有明暗與光色差異。技術 LUT 仍依可靠 profile 證據選擇，不能以分群推定 profile。
 
 ## Audio Cleanup
 可做 clip gain、low cut/rumble removal、輕度 noise reduction、level matching、gentle compression、limiter、短 audio fade。不要過度降噪或把環境音全部消掉；家庭 Vlog 要保留現場感。重要 Dialogue 音量清楚且 Scene 間一致。檢查 pop/click、clipping、audio sync。

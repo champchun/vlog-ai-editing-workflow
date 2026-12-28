@@ -22,6 +22,13 @@ V2 自動執行：依 `WORKFLOW_V2.md` 與當前 project root 解析輸入／輸
 
 ffprobe 顯示 bt709 不等於素材真實 profile 為 Rec.709。輸出必須分開：detected_color_metadata、color_profile、color_profile_source、color_profile_confidence。沒有可靠相機 metadata、sidecar 或使用者明確 override 時，color_profile=unknown；禁止猜 D-Log/D-Log2/Rec.709。
 
+### DJI Pocket 4P / Color Follows
+- 韌體 01.03.25.54 的 Color Follows 在停止錄影後切換 1x D-Log2 / 3x D-Log；以每支原始影片為判定單位，不需推測每幀 gamma。未驗證新韌體原片前視為待實測；不宣稱有獨立 ColorFollows 開關欄位。
+- FFprobe: `ffprobe -v error -show_entries format_tags=com.dji.camera.ColorGammaSxS,com.dji.camera.CameraModel -of json ORIGINAL.MP4`；ExifTool: `exiftool -G1 -a -s -u -DjiCameraColorGammaSxS -DjiCameraCameraModel ORIGINAL.MP4`。用可用工具互補，保留衝突；版本與工具失敗原因記錄。可呼叫 `engine/dji_color_probe.py`（獨立 metadata helper，非完整 inventory engine）。
+- `ColorGammaSxS` 對應 D-Log2 / D-Log / Rec.709（Normal）；HLG/D-Log M 另行處理，不自動套 Pocket 4P LUT。已知 Pocket 4P 相機型號 `PP-041`；機型缺失或矛盾需可靠證據，不能用焦段反推 gamma。ExifTool 人類可讀輸出可能有 [Keys] 或 [QuickTime]；白平衡等輔助欄位可能重複，保留原值，不猜單位。版本欄位非必然等於使用者可見韌體版本。
+- metadata_catalog 另存 `color_evidence`（raw tag/key/value/tool/version）、`camera_model`、`lens_type`、`exposure_index`、`white_balance`、`color_route`（APPLY_OFFICIAL_LUT/BYPASS_LUT/BLOCKED、reason、LUT filename/hash 若已解析）、source hash；保留各輸入標準色彩標籤及 profile 分離。原始來源不明／轉碼或 proxy 不用同一檔案級假設；重讀來源、可信 sidecar 或明確且可追溯 override 解決，衝突不得靜默覆蓋。
+- 選入素材若未知或有衝突，先自動重探測；不阻礙其原始畫面檢視，但不得假裝還原，正式輸出前須有可信色彩路徑。視覺審片使用還原後的輕量預覽（若可安全轉換），保留原始時間映射、source/LUT hash 與 transform_applied；只讀原片，不重複套 LUT。
+
 ## 語音可靠性與 VAD
 - 轉錄前啟用可用的 VAD，記錄 ASR 模型/版本、語言設定與 VAD 參數。VAD 只用於挑選轉錄區段，不得刪除或縮短原始音訊；輸出時間戳必須映射回原片時間。
 - 不把 VAD 當去風噪工具；保留短促兒童語音、笑聲與 reaction 的原音。對低可信度、重複文字、非語音區段冒出句子或異常語言的區段，做局部重聽/重辨識，仍不確定就標記 uncertain，不得補寫合理台詞。

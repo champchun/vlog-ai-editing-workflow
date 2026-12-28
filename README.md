@@ -1,6 +1,6 @@
 # Vlog AI 自動剪輯工作流 V2.1（Agent + Skills 規格）
 
-**改版規格：[WORKFLOW_V2.md](WORKFLOW_V2.md)**｜目前僅規格更新，舊 Python 程式須遷移後才能執行 V2。GUI 規格：[app/README.md](app/README.md)。
+**改版規格：[WORKFLOW_V2.md](WORKFLOW_V2.md)**｜目前為規格與獨立 DJI metadata helper，舊 Python 程式須遷移後才能執行完整 V2。GUI 規格：[app/README.md](app/README.md)。
 
 **新入口：[AGENT_WORKFLOW.md](AGENT_WORKFLOW.md)**｜[11 個 Skills 清單](skill-registry.json)｜剪輯總監 `.agents/skills/vlog-director/SKILL.md`。原 Stage 保留為資料合約，總監依證據自主調度；只有選片與完稿需要人工。
 
@@ -151,3 +151,6 @@ Stage 2 不得直接使用 schema 不相容的 renderer。非法切點、缺少�
 - 要讓 AI Agent 執行某 Stage：再讀 `process/README.md`、`process/WORKSPACE_RULES.md` 與對應 `process/stage-*/README.md` / `PROMPT.md`。
 
 GitHub repository 是工作流規格來源，不要只依賴聊天記憶。
+
+## Pocket 4P Color Follows（混合 D-Log / D-Log2）
+V2.1 已補入逐檔色彩規則與獨立、唯讀 metadata helper：`python3 engine/dji_color_probe.py /path/to/clip1.MP4 /path/to/clip2.MP4`。讀 DJI 私有 gamma 與型號，回報 LUT 路由、缺失/衝突；不修改原片、不完成渲染。規格見現有 vlog-media-inventory、vlog-color-management 及 Stage 0A/3 Prompt。此工具不等於完整 V2 引擎；最新韌體原始素材與 Mac/iPhone 仍待驗證。只保留 Gate A 選片、Gate B 完稿。
