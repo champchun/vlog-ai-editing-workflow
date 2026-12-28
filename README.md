@@ -2,7 +2,7 @@
 
 **改版規格：[WORKFLOW_V2.md](WORKFLOW_V2.md)**｜目前為規格與獨立 DJI metadata helper，舊 Python 程式須遷移後才能執行完整 V2。GUI 規格：[app/README.md](app/README.md)。
 
-**新入口：[AGENT_WORKFLOW.md](AGENT_WORKFLOW.md)**｜[11 個 Skills 清單](skill-registry.json)｜剪輯總監 `.agents/skills/vlog-director/SKILL.md`。原 Stage 保留為資料合約，總監依證據自主調度；只有選片與完稿需要人工。
+**新入口：[AGENT_WORKFLOW.md](AGENT_WORKFLOW.md)**｜[14 個 Skills 清單](skill-registry.json)｜剪輯總監 `.agents/skills/vlog-director/SKILL.md`。原 Stage 保留為資料合約，總監依證據自主調度；只有選片與完稿需要人工。
 
 這個 repository 用來管理 AI 輔助家庭／旅遊 Vlog 的完整工作流、各階段 Prompt、腳本、規則、測試結果與相關資源。
 

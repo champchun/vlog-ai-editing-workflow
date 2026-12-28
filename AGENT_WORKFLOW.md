@@ -22,4 +22,4 @@ project-output/agent/ 保存 job_state.json（project_id、revision、phase、ac
 可用偏好：家庭自然互動、孩子對話／表情、事件完整、生活細節、代表景色。技術品質僅提示，沒有真實檢視證據不得保證無價值。所有 clip 在 Master Review 中可查；推薦理由必須能定位實際像素／原音／ASR，並註明不同證據類型及不確定性。如果無影片理解能力，不能僅靠檔名輸出「AI 已看過」的建議。
  
 ## 本版交付與遷移
-交付 11 個 project-local skills，現有 local toolkit 保留，Claude adapter 與入口規則更新。各 Stage 詳細規格、舊 Python 及 GUI prototype 保留。實際 runner、capability adapter、schema validator、渲染和 UI 仍須開發與 Mac 真實素材驗證；本版不是完整自動執行器。先實作 inventory + visual adapter + Gate A，再 story/QA/render、最後 Gate B 與終端到終端測試。
+交付 14 個 project-local skills，現有 local toolkit 保留，Claude adapter 與入口規則更新。各 Stage 詳細規格、舊 Python 及 GUI prototype 保留。實際 runner、capability adapter、schema validator、渲染和 UI 仍須開發與 Mac 真實素材驗證；本版不是完整自動執行器。先實作 inventory + visual adapter + Gate A，再 story/QA/render、最後 Gate B 與終端到終端測試。

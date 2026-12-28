@@ -89,6 +89,30 @@
       "canonical": ".agents/skills/vlog-preference-learning/SKILL.md",
       "claude_adapter": ".claude/skills/vlog-preference-learning/SKILL.md",
       "status": "SPEC_ONLY"
+    },
+    {
+      "id": "vlog-location-time",
+      "stage_contract": "0A/0C",
+      "canonical": ".agents/skills/vlog-location-time/SKILL.md",
+      "claude_adapter": ".claude/skills/vlog-location-time/SKILL.md",
+      "stage_reference": "process/stage-0C-event-fusion-validation/PROMPT.md",
+      "status": "SPEC_ONLY"
+    },
+    {
+      "id": "vlog-people",
+      "stage_contract": "0C/0D",
+      "canonical": ".agents/skills/vlog-people/SKILL.md",
+      "claude_adapter": ".claude/skills/vlog-people/SKILL.md",
+      "stage_reference": "process/stage-0C-event-fusion-validation/PROMPT.md",
+      "status": "SPEC_ONLY"
+    },
+    {
+      "id": "vlog-review-delivery",
+      "stage_contract": "0D/3",
+      "canonical": ".agents/skills/vlog-review-delivery/SKILL.md",
+      "claude_adapter": ".claude/skills/vlog-review-delivery/SKILL.md",
+      "stage_reference": "process/stage-0D-master-footage-review/PROMPT.md",
+      "status": "SPEC_ONLY"
     }
   ],
   "legacy_toolkit": ".agents/skills/local-editing-toolkit/SKILL.md",
